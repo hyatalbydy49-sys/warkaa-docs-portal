@@ -529,7 +529,15 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     background:var(--navy-deep);color:#cfe0ef;padding:24px 0;display:flex;flex-direction:column;
     position:sticky;top:0;height:100vh;
   }
-  @media (max-width:860px){ .sidebar{position:static;height:auto;padding:16px 0 8px} .sidebar nav{display:flex;flex-wrap:wrap;padding:0 10px} }
+  @media (max-width:860px){
+    .sidebar{position:static;height:auto;padding:12px 0 8px}
+    .side-brand{padding:0 16px 10px;margin-bottom:8px}
+    .sidebar nav{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:0 8px;gap:4px;-webkit-overflow-scrolling:touch}
+    .sidebar .side-item{width:auto;flex:0 0 auto;padding:8px 12px;border-inline-start:none;border-radius:10px;font-size:13.5px;white-space:nowrap}
+    .side-foot{margin-top:8px;padding:10px 16px 2px;display:flex;align-items:center;gap:12px}
+    .side-user{margin-bottom:0;flex:1;min-width:0}
+    .logout-btn{width:auto;padding:8px 16px}
+  }
   .side-brand{padding:0 22px 20px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:16px;display:flex;gap:11px;align-items:center}
   .side-brand .sb-t b{display:block;color:#fff;font-family:"Amiri",serif;font-size:18px;line-height:1.5}
   .side-brand .sb-t span{font-size:11.5px;color:var(--gold);font-weight:800}
@@ -3817,7 +3825,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     $("viewPublic").classList.toggle("hidden", which !== "public");
     $("viewLogin").classList.toggle("hidden", which !== "login");
     $("viewAdmin").classList.toggle("hidden", which !== "admin");
-    window.scrollTo({top:0, behavior: reduced ? "auto" : "smooth"});
+    /* تمرير فوري لا ناعم: التمرير الناعم بعد الدخول على التلفون قد يترك
+       الشاشة واقفة داخل الشريط الجانبي الكحلي فتبدو زرقاء فارغة */
+    window.scrollTo(0, 0);
   }
   window.showPublic = function(){ showView("public"); };
   window.showLogin = function(){
@@ -3863,22 +3873,31 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(btn){ btn.disabled = true; btn.style.opacity = ".65"; }
     $("loginErr").classList.remove("show");
     auth.signInWithEmailAndPassword(acct.email, p).then(function(cred){
-      $("loginPass").value = "";
-      var user = (cred && cred.user) ? cred.user : auth.currentUser;
-      if(user && !user.displayName){
-        try{
-          var pr = user.updateProfile({displayName: acct.name});
-          if(pr && pr.catch) pr.catch(function(){});
-        }catch(e){}
+      /* نجح الدخول: أظهر اللوحة أولاً، وأي خطأ لاحق في التحميل أو العرض
+         لا يعيد المستخدم لشاشة الدخول ولا يخفي اللوحة */
+      try{
+        $("loginPass").value = "";
+        if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        var user = (cred && cred.user) ? cred.user : auth.currentUser;
+        if(user && !user.displayName){
+          try{
+            var pr = user.updateProfile({displayName: acct.name});
+            if(pr && pr.catch) pr.catch(function(){});
+          }catch(e){}
+        }
+        currentRole = acct.role;
+        showView("admin");
+        applyRoleUI();
+        subscribeRequests();
+        renderDashboard(true);
+        if(!isStaffRole()) fillSettingsForm();
+        toast(isStaffRole() ? "مرحباً بك — نافذة التأييدات" : "مرحباً بك — تم تسجيل الدخول إلى نظام إدارة الطلبات");
+      }catch(e){
+        currentRole = acct.role;
+        showView("admin");
+        toast("تم تسجيل الدخول — حدثت مشكلة أثناء تحميل اللوحة، حدّث الصفحة إن لم تظهر الطلبات");
       }
-      currentRole = acct.role;
-      applyRoleUI();
-      showView("admin");
-      subscribeRequests();
-      renderDashboard(true);
-      if(!isStaffRole()) fillSettingsForm();
-      toast(isStaffRole() ? "مرحباً بك — نافذة التأييدات" : "مرحباً بك — تم تسجيل الدخول إلى نظام إدارة الطلبات");
-    }).catch(function(){
+    }, function(){
       loginFail();
     }).then(function(){
       if(btn){ btn.disabled = false; btn.style.opacity = ""; }
