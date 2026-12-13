@@ -370,11 +370,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   .a4 .fill.flash{animation:fillFlash 1s ease-out}
   @keyframes fillFlash{0%{background:rgba(217,164,65,.55);box-shadow:0 0 0 3px rgba(217,164,65,.35)}100%{background:transparent;box-shadow:none}}
   .a4 .respect{font-size:15.5px;text-align:center;margin:20px 0 4px;font-weight:700}
-  .a4 .sign{margin-top:24px;text-align:left;line-height:1.95}
+  .a4 .sign{margin-top:28px;text-align:left;line-height:2}
   .a4 .sign .name{font-size:15.5px;font-weight:700;color:#0B2C4A;font-family:"Amiri","Noto Naskh Arabic",serif}
-  .a4 .sign .role{font-size:13.5px;font-weight:700}
-  .a4 .sign .date{font-size:13px;direction:ltr;text-align:left;color:#333}
-  .a4 .copies{margin-top:30px;font-size:12.5px;line-height:1.95;color:#222}
+  .a4 .sign .role{font-size:14.5px;font-weight:700}
+  .a4 .sign .date{font-size:14px;direction:ltr;text-align:left;color:#333}
+  .a4 .copies{margin-top:42px;font-size:14.5px;line-height:2.05;color:#222;clear:both}
   .a4 .copies b{color:#0B2C4A}
 
   /* ===== Success ===== */
@@ -2706,32 +2706,46 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       /* العبارة الكاملة أولاً كما في كتب الكلية الجاهزة — ثم تحويلات الكلمات
          لمن لم تطابق عبارته الكاملة؛ (?!ة) تمنع مضاعفة «مستمرة» إلى «مستمرةة» */
       out = repAll(out, "ومازال مستمر بالدراسة و بناءاً على طلبه زود", "و مستمرة بالدراسة و بناءاً على طلبها زودت");
-      out = repAll(out, "الملصق صورته أعلاه هو احد", "الملصقة صورتها أعلاه هي احدى");
-      out = repAll(out, "الملصق صورته أعلاه هو أحد", "الملصقة صورتها أعلاه هي إحدى");
+      out = repAll(out, "الملصق صورته أعلاه هو احد", "الملصقة صورتها أعلاه هي إحدى طالبات");
+      out = repAll(out, "الملصق صورته أعلاه هو أحد", "الملصقة صورتها أعلاه هي إحدى طالبات");
+      out = repAll(out, "الملصقة صورتها أعلاه هي احدى طلبة", "الملصقة صورتها أعلاه هي إحدى طالبات");
+      out = repAll(out, "الملصقة صورتها أعلاه هي إحدى طلبة", "الملصقة صورتها أعلاه هي إحدى طالبات");
       out = repAll(out, "ومازال مستمراً بالدراسة", "ومازالت مستمرة بالدراسة");
       out = repAll(out, "ومازال مستمر بالدراسة", "ومازالت مستمرة بالدراسة");
-      out = repAll(out, "الطالب (", "الطالبة (");
-      out = repAll(out, "هي احد طلبة", "هي احدى طلبة");
+      out = out.replace(/الطالب(?!ة)/g, "الطالبة");
+      out = repAll(out, "الملصقة صورته أعلاه هو أحد طلبة", "الملصقة صورتها أعلاه هي إحدى طالبات");
+      out = out.replace(/الملصقة صورته(?!ا)/g, "الملصقة صورتها");
+      out = repAll(out, "هي احد طلبة", "هي إحدى طالبات");
+      out = repAll(out, "هي احدى طلبة", "هي إحدى طالبات");
       /* الحارس (?!ة) وحده لا يكفي: Word يقسّم الكلمة على حدَّي run («مستمر» في
          آخر run و«ة» في أول الذي يليه كما في كتب الكلية نفسها) فيرى الحارس
          «<» لا «ة» فيضاعف الحرف. الحارس الثاني ينظر عبر وسوم الـ runs */
       out = out.replace(/مستمر(?!(?:ة|<\/w:t>(?:<[^>]+>)*ة))/g, "مستمرة");
-      out = out.replace(/طلبه(?!(?:ا|<\/w:t>(?:<[^>]+>)*ا))/g, "طلبها");
+      out = out.replace(/(?<![\u0600-\u06FF])طلبه(?!(?:ا|<\/w:t>(?:<[^>]+>)*ا))/g, "طلبها");
       out = repAll(out, "زود ", "زودت ");
+      out = out.replace(/زُوّد(?!ت)/g, "زُوّدت");
       /* تنظيف احتياطي لنص مكتوب أصلاً بصيغة مضاعفة («مستمرةة/طلبهاا» ليستا
          صيغة صحيحة أبداً) */
       out = repAll(out, "مستمرةة", "مستمرة");
       out = repAll(out, "طلبهاا", "طلبها");
     } else if(gender === "male"){
       /* جنس فارغ (طلبات الطلاب الجديدة) يعني بلا تحويل — الصياغة الموحدة محايدة */
-      out = repAll(out, "الملصقة صورتها أعلاه هي احدى", "الملصق صورته أعلاه هو احد");
-      out = repAll(out, "الملصقة صورتها أعلاه هي إحدى", "الملصق صورته أعلاه هو أحد");
+      out = repAll(out, "الملصقة صورتها أعلاه هي احدى طالبات", "الملصقة صورته أعلاه هو أحد طلبة");
+      out = repAll(out, "الملصقة صورتها أعلاه هي احدى", "الملصقة صورته أعلاه هو أحد");
+      out = repAll(out, "الملصقة صورتها أعلاه هي إحدى طالبات", "الملصقة صورته أعلاه هو أحد طلبة");
+      out = repAll(out, "الملصقة صورتها أعلاه هي إحدى", "الملصقة صورته أعلاه هو أحد");
+      out = repAll(out, "الملصق صورته أعلاه هو احد", "الملصقة صورته أعلاه هو أحد");
+      out = repAll(out, "الملصق صورته أعلاه هو أحد", "الملصقة صورته أعلاه هو أحد");
       out = repAll(out, "ومازالت مستمرة بالدراسة", "ومازال مستمراً بالدراسة");
-      out = repAll(out, "هي احدى", "هو احد");
+      out = repAll(out, "هي احدى طالبات", "هو أحد طلبة");
+      out = repAll(out, "هي احدى", "هو أحد");
+      out = repAll(out, "هي إحدى طالبات", "هو أحد طلبة");
       out = repAll(out, "هي إحدى", "هو أحد");
       out = repAll(out, "الطالبة", "الطالب");
+      out = repAll(out, "الملصقة صورتها", "الملصقة صورته");
       out = out.replace(/مستمرة(?!ة)/g, "مستمر");
       out = repAll(out, "طلبها", "طلبه");
+      out = repAll(out, "زُوّدت", "زُوّد");
       out = repAll(out, "زودت", "زود");
     }
     return out;
@@ -3673,26 +3687,66 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function applyNewCertTemplateXml(xml, gender){
     var out = String(xml || "");
     if(gender === "female"){
-      out = repAll(out, ") هي احدى طلبة", ") الملصقة صورتها أعلاه هي احدى طلبة");
-      out = repAll(out, ") هي احد طلبة", ") الملصقة صورتها أعلاه هي احدى طلبة");
+      out = repAll(out, ") هي احدى طلبة", ") الملصقة صورتها أعلاه هي إحدى طالبات");
+      out = repAll(out, ") هي احد طلبة", ") الملصقة صورتها أعلاه هي إحدى طالبات");
+      out = repAll(out, "هي احدى طلبة", "هي إحدى طالبات");
+      out = repAll(out, "هي إحدى طلبة", "هي إحدى طالبات");
     } else if(gender === "male"){
-      out = repAll(out, ") هو احد طلبة", ") الملصق صورته أعلاه هو احد طلبة");
-      out = repAll(out, ") هو أحد طلبة", ") الملصق صورته أعلاه هو أحد طلبة");
+      out = repAll(out, ") هو احد طلبة", ") الملصقة صورته أعلاه هو أحد طلبة");
+      out = repAll(out, ") هو أحد طلبة", ") الملصقة صورته أعلاه هو أحد طلبة");
+      out = repAll(out, "الملصق صورته أعلاه هو احد", "الملصقة صورته أعلاه هو أحد");
+      out = repAll(out, "الملصق صورته أعلاه هو أحد", "الملصقة صورته أعلاه هو أحد");
     }
+    /* الأقواس ملتصقة بالنص بلا فراغات داخلية في كتاب التأييد المنزل */
+    out = repAll(out, "( ", "(");
+    out = repAll(out, " )", ")");
+    out = repAll(out, ")للعام الدراسي", ") للعام الدراسي");
+    /* فقرات فارغة متراكمة في القالب تدفع نسخة منه لصفحة ثانية:
+       تبقى فقرتان فارغتان كحد أقصى بين أي نصين فيبقى الكتاب صفحة وحدة */
+    var emptyRun = 0;
+    out = out.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
+      var t = p.replace(/<[^>]+>/g, "").trim();
+      if(!t && p.indexOf("<w:drawing") === -1 && p.indexOf("<w:pict") === -1 && p.indexOf('w:type="page"') === -1){
+        emptyRun++;
+        return emptyRun > 2 ? "" : p;
+      }
+      emptyRun = 0;
+      return p;
+    });
+    /* نسخة منه أسفل الكتاب بحجم مقروء وبمسافة واضحة بعد التوقيع:
+       فقراتها في القالب 10pt فترفع إلى 14pt وتثبت بمسافة قبل أولها */
+    var firstCopy = true;
+    out = out.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
+      var t = p.replace(/<[^>]+>/g, "");
+      if(t.indexOf("نسخة منه") === -1 && t.indexOf("للحفظ") === -1) return p;
+      var q = p.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="28"/>')
+               .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="28"/>');
+      if(firstCopy){
+        firstCopy = false;
+        if(q.indexOf("<w:spacing") !== -1){
+          q = q.replace(/<w:spacing([^>]*?)\/>/, function(m, attrs){
+            attrs = attrs.replace(/\s*w:before="\d+"/, "");
+            return '<w:spacing' + attrs + ' w:before="240"/>';
+          });
+        } else if(q.indexOf("</w:pPr>") !== -1){
+          q = q.replace("</w:pPr>", '<w:spacing w:before="240" w:line="360" w:lineRule="auto"/></w:pPr>');
+        }
+      }
+      return q;
+    });
     return out;
   }
   /* مسح سطر العدد/التاريخ من ترويسة التأييد: لا رقم صادر ولا تاريخ
      صادر يظهران في التأييد المطبوع نهائياً. */
   function clearNumlineXml(xml){
-    var out = String(xml || "");
-    out = out.replace(/<w:t([^>]*)>\s*ش\s*ط\s*<\/w:t>/g, "<w:t$1></w:t>");
-    var di = out.indexOf("التاريخ");
-    if(di !== -1){
-      var head = out.slice(0, di), tail = out.slice(di);
-      tail = tail.replace(/<w:t([^>]*)>\s*2026\s*<\/w:t>/, "<w:t$1></w:t>");
-      out = head + tail;
-    }
-    return out;
+    /* التأييد بلا عدد وبلا تاريخ أعلى الكتاب نهائياً: تحذف فقرة العدد
+       وفقرة التاريخ كاملتين من الترويسة لأن كلماتهما مقسمة على runs
+       مجزأة في القالب الرسمي فلا يكفي مسح «ش ط» وحدها */
+    return String(xml || "").replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
+      var t = p.replace(/<[^>]+>/g, "").replace(/ـ/g, "");
+      if(/^\s*العدد\s*:/.test(t) || /^\s*التاريخ\s*:/.test(t)) return "";
+      return p;
+    });
   }
   /* تعبئة سطر «العدد/التاريخ» في ترويسة القالب: «ش ط» تصير رقم الصادر
      الكامل وخانات التاريخ تُملأ بتاريخ الصدور. إن غابت «ش ط» يرجع
@@ -3778,7 +3832,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         if(ctXml.indexOf("</Types>") === -1 || relsXml.indexOf("</Relationships>") === -1) return fallback();
         var numParts = [];
         headerObjs.forEach(function(h, idx){
-          if(texts[idx].indexOf("ش ط") !== -1){
+          if(/العدد|التاريخ|ش\s*ط/.test(texts[idx].replace(/<[^>]+>/g, "").replace(/ـ/g, ""))){
             var target = h.name.replace(/^word\//, "");
             var m = new RegExp('<Relationship[^>]*Target="' + target.replace(/\./g, "\\.") + '"[^>]*>').exec(relsXml);
             var rid = null;
