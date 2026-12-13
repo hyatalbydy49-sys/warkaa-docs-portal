@@ -357,7 +357,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   .a4 .to-line{font-size:15.5px;font-weight:700;margin:0 0 3px}
   .a4 .subj-line{font-size:15.5px;font-weight:700;margin:0 0 13px}
   .a4 .greet{font-size:15.5px;margin:0 0 8px}
-  .a4 p.body-text{font-size:15.5px;line-height:2.05;text-align:justify;margin:0 0 10px}
+  .a4 p.body-text{font-size:15.5px;line-height:2.05;text-align:justify;margin:0 0 10px;direction:rtl;unicode-bidi:plaintext}
+  .a4 bdi{unicode-bidi:isolate}
+  .a4 .fill{unicode-bidi:isolate}
+  .req-tabs{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+  .req-tab{flex:1;min-width:160px;padding:14px 18px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:17px;font-weight:900;cursor:pointer;transition:all .2s}
+  .req-tab small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
+  .req-tab.active{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:0 8px 20px rgba(11,44,74,.25)}
+  .req-tab.active small{color:#cfe0ef}
   .a4 .fill{color:#0B2C4A;font-weight:800;border-bottom:1.5px dotted #D9A441;padding:0 3px;border-radius:3px;transition:background .3s}
   .a4 .fill.empty{color:#b3372f;border-bottom-color:#b3372f;font-weight:600;font-size:.92em}
   .a4 .fill.flash{animation:fillFlash 1s ease-out}
@@ -1249,6 +1256,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         <div class="stat"><div class="v"><span data-count id="stCerts">0</span></div><div class="k">تأييدات</div></div>
       </div>
 
+      <div class="req-tabs hidden" id="reqTabs" role="tablist" aria-label="خانات الطلبات">
+        <button type="button" class="req-tab active" id="tabDoc" role="tab" aria-selected="true">خانة طلبات الوثيقة<small>طلبات الوثيقة فقط</small></button>
+        <button type="button" class="req-tab" id="tabCert" role="tab" aria-selected="false">خانة طلبات التأييد<small>طلبات التأييد فقط</small></button>
+      </div>
+
       <div class="admin-grid">
         <div class="card" id="chartCard">
           <h3>حركة الطلبات</h3>
@@ -1276,7 +1288,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             </div>
             <select id="filterType" aria-label="فلتر نوع الطلب">
               <option value="all">كل الطلبات</option>
-              <option value="doc">وثائق فقط</option>
+              <option value="doc" selected>وثائق فقط</option>
               <option value="cert">تأييدات فقط</option>
             </select>
             <select id="filterStatus" aria-label="فلتر الحالة">
@@ -1920,6 +1932,27 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function visibleRequests(){
     return (isStaffRole() && !staffDocAccess()) ? requests.filter(function(r){ return r.type === "cert"; }) : requests;
   }
+  /* آخر الطلبات الواردة: المدير وثائق فقط (التأييدات للموظفين ولا
+     تظهر عنده بالوارد نهائياً — علي 2026-12-13)، والموظف تأييدات
+     فقط إلا إذا منحه المدير نسخة الوثائق الثانوية فيبقى كما كان. */
+  var currentTab = "doc";
+  function feedVisible(r){
+    if(isStaffRole() && !staffDocAccess()) return r.type === "cert";
+    return r.type === currentTab;
+  }
+  function switchTab(t){
+    currentTab = (t === "cert") ? "cert" : "doc";
+    var ft = $("filterType"); if(ft) ft.value = currentTab;
+    ["tabDoc","tabCert"].forEach(function(id){
+      var el = $(id); if(!el) return;
+      var on = (id === "tabCert") === (currentTab === "cert");
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    feedRequests = requests.filter(feedVisible).slice(0, 8);
+    renderFeed();
+    if(!$("viewAdmin").classList.contains("hidden")) renderDashboard(false);
+  }
   var feedRequests = [];
   var feedSeen = {};
   var selected = {};
@@ -1961,9 +1994,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       }, function(err){ handleDbError(err); }));
       return;
     }
-    /* أحدث 8 طلبات لحظياً — للوحة علي */
-    requestUnsubs.push(db.collection("requests").orderBy("createdAt", "desc").limit(8).onSnapshot(function(snap){
-      feedRequests = snap.docs.map(docToReq);
+    /* أحدث طلبات الوثيقة لحظياً — للوحة المدير: نجلب أكثر من 8
+       ونفلتر التأييدات قبل القص حتى لا تأخذ أماكن الوثائق. */
+    requestUnsubs.push(db.collection("requests").orderBy("createdAt", "desc").limit(50).onSnapshot(function(snap){
+      feedRequests = snap.docs.map(docToReq).filter(feedVisible).slice(0, 8);
       dbErrorShown = false;
       renderFeed();
     }, function(err){ handleDbError(err); }));
@@ -1971,6 +2005,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
        أثناء العمل يجب أن يظهر فوراً. */
     requestUnsubs.push(db.collection("requests").orderBy("createdAt", "desc").onSnapshot(function(snap){
       requests = snap.docs.map(docToReq);
+      feedRequests = requests.filter(feedVisible).slice(0, 8);
+      renderFeed();
       migrateOldOutgoing();
       backfillDocKeys();
       dbErrorShown = false;
@@ -3380,11 +3416,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
       var body =
         '<p class="to-line">الى/ ' + fill(r.dest, "اسم المدرسة / الإعدادية", "dest") + '</p>' +
-        '<p class="subj-line">م/ وثيقة الدراسة الاعدادية (الاصلية)</p>' +
+        '<p class="subj-line">م/ وثيقة الدراسة الاعدادية <bdi>(الاصلية)</bdi></p>' +
         '<p class="greet">تحية طيبة.</p>' +
-        '<p class="body-text">نظراً لقبول الطالب/ة ( ' + fill(r.name, "الاسم الكامل", "name") + ' ) في كليتنا / قسم ' +
+        '<p class="body-text" dir="rtl">نظراً لقبول الطالب/ة <bdi>(' + fill(r.name, "الاسم الكامل", "name") + ')</bdi> في كليتنا / قسم ' +
           fill(r.dept, "القسم", "dept") + ' / الدراسة ' + fill(studyWord, "صباحية/مسائية", "study") +
-          ' / للسنة الدراسية ' + YEAR + ' ، راجين تزويدنا بالوثيقة الدراسية الاعدادية (الاصلية) للطالب/ة اعلاه وذلك لإكمال متطلبات التسجيل.</p>';
+          ' / للسنة الدراسية <bdi dir="ltr">' + YEAR + '</bdi>، راجين تزويدنا بالوثيقة الدراسية الاعدادية <bdi>(الاصلية)</bdi> للطالب/ة اعلاه وذلك لإكمال متطلبات التسجيل.</p>';
       return head + body + docSign + copiesBlock(studentWord) + officialFoot();
     }
     var bodyC;
@@ -3397,13 +3433,13 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       '<div class="role">' + SIGNER_ROLE + '</div>' +
       '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     if(female){
-      bodyC = '<p class="body-text">نؤيد لكم بأن الطالبة ( ' + fill(r.name, "الاسم الكامل", "name") + ' ) الملصقة صورتها أعلاه هي إحدى طالبات كليتنا في قسم ( ' +
-        fill(r.dept, "القسم", "dept") + ' المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
-        ' ) للعام الدراسي ' + YEAR + ' ومازالت مستمرة بالدراسة، وبناءً على طلبها زودت بهذا التأييد.</p>';
+      bodyC = '<p class="body-text" dir="rtl">نؤيد لكم بأن الطالبة <bdi>(' + fill(r.name, "الاسم الكامل", "name") + ')</bdi> الملصقة صورتها أعلاه هي إحدى طالبات كليتنا في قسم <bdi>(' +
+        fill(r.dept, "القسم", "dept") + ' / المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
+        ')</bdi> للعام الدراسي <bdi dir="ltr">' + YEAR + '</bdi> ومازالت مستمرة بالدراسة، وبناءً على طلبها زودت بهذا التأييد.</p>';
     } else {
-      bodyC = '<p class="body-text">نؤيد لكم بأن الطالب ( ' + fill(r.name, "الاسم الكامل", "name") + ' ) الملصقة صورته أعلاه هو أحد طلبة كليتنا في قسم ( ' +
-        fill(r.dept, "القسم", "dept") + ' المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
-        ' ) للعام الدراسي ' + YEAR + ' ومازال مستمراً بالدراسة، وبناءً على طلبه زود بهذا التأييد.</p>';
+      bodyC = '<p class="body-text" dir="rtl">نؤيد لكم بأن الطالب <bdi>(' + fill(r.name, "الاسم الكامل", "name") + ')</bdi> الملصقة صورته أعلاه هو أحد طلبة كليتنا في قسم <bdi>(' +
+        fill(r.dept, "القسم", "dept") + ' / المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
+        ')</bdi> للعام الدراسي <bdi dir="ltr">' + YEAR + '</bdi> ومازال مستمراً بالدراسة، وبناءً على طلبه زود بهذا التأييد.</p>';
     }
     return head +
       '<p class="to-line">إلى/ ' + fill(r.dest, "الجهة الموجه لها التأييد", "dest") + '</p>' +
@@ -3882,9 +3918,13 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     });
     var sdc = $("statDocsCard");
     if(sdc) sdc.classList.toggle("hidden", staff && !docs);
+    var tabs = $("reqTabs");
+    if(tabs) tabs.classList.toggle("hidden", staff && !docs);
     var ft = $("filterType");
     if(ft){
-      if(staff && !docs) ft.value = "cert";
+      if(staff && !docs){ ft.value = "cert"; currentTab = "cert"; }
+      if(!staff){ ft.value = "doc"; currentTab = "doc"; }
+      if(staff && docs && currentTab !== "cert" && currentTab !== "doc") currentTab = "cert";
       ft.disabled = staff && !docs;
       ft.classList.toggle("hidden", staff && !docs);
     }
@@ -3893,6 +3933,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var un = $("sideUserName"), ur = $("sideUserRole");
     if(un) un.textContent = staff ? "موظف التأييدات" : "م.م. حسن يوسف هاشم";
     if(ur) ur.textContent = staff ? (docs ? "تأييدات + نسخة وثائق" : "تأييدات فقط") : "مدير قسم الشؤون والتسجيل";
+    ["tabDoc","tabCert"].forEach(function(id){
+      var el = $(id); if(!el) return;
+      var on = (id === "tabCert") === (currentTab === "cert");
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-selected", on ? "true" : "false");
+    });
   }
   function loginFail(){
     $("loginErr").classList.add("show");
@@ -4568,14 +4614,15 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function renderFeed(){
     var list = $("adminFeedList");
     if(!list) return;
-    if(!feedRequests.length){
+    var feedRows = feedRequests.filter(feedVisible);
+    if(!feedRows.length){
       list.innerHTML = '<li class="feed-item"><span class="fm" style="font-size:14.5px;font-weight:700">لا توجد طلبات بعد</span></li>';
       feedSeen = {};
       return;
     }
     var isFirst = Object.keys(feedSeen).length === 0;
     list.innerHTML = "";
-    feedRequests.filter(function(r){ return !isStaffRole() || staffDocAccess() || r.type === "cert"; }).forEach(function(r){
+    feedRows.forEach(function(r){
       var isNew = !feedSeen[r.id] && !isFirst;
       var li = document.createElement("li");
       li.className = "feed-item" + (isNew ? " enter" : "");
@@ -4690,7 +4737,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     $("checkAll").checked = rows.length > 0 && rows.every(function(r){ return selected[r.id]; });
   }
   $("searchInput").addEventListener("input", function(){ renderDashboard(false); });
-  $("filterType").addEventListener("change", function(){ renderDashboard(false); });
+  $("filterType").addEventListener("change", function(){
+    if(this.value === "doc" || this.value === "cert") switchTab(this.value);
+    else renderDashboard(false);
+  });
+  $("tabDoc").addEventListener("click", function(){ switchTab("doc"); });
+  $("tabCert").addEventListener("click", function(){ switchTab("cert"); });
   $("filterStatus").addEventListener("change", function(){ renderDashboard(false); });
   $("filterDept").addEventListener("change", function(){ renderDashboard(false); });
   $("filterStudy").addEventListener("change", function(){ renderDashboard(false); });
