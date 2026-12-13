@@ -305,6 +305,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   .wizard-nav{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
   .wizard-nav .sp{flex:1}
   .step-error{display:none;color:var(--danger);font-size:13.5px;font-weight:700;margin-top:12px}
+  .kind-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kind-chip{justify-content:center;padding:16px 12px;font-size:18px;font-weight:900}
+  .arabic-note{background:#fff7e0;border:1px solid var(--gold);border-radius:12px;padding:11px 16px;font-weight:800;color:var(--navy);text-align:center;line-height:1.9;margin-bottom:16px}
+  @media (prefers-color-scheme: dark){ .arabic-note{background:#2a2110;color:#f3d98b} }
   .form-guide{max-width:840px;margin:16px auto 0;background:var(--ivory);border:1px solid var(--line);border-radius:12px;padding:13px 20px;font-size:14px;font-weight:700;color:var(--navy);text-align:center;line-height:1.95}
   @media (prefers-color-scheme: dark){ .form-guide{background:#0f1c29;color:#dbe7f2} }
   .field-note{font-size:12.5px;color:var(--muted);font-weight:600;margin:7px 0 0;line-height:1.8}
@@ -812,14 +816,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         <h2>طلب وثيقة / تأييد - <span id="applyCollegeName">كلية الوركاء الجامعة</span></h2>
         <p>ثلاث خطوات قصيرة — املأ بياناتك، وتأكد منها، ثم أرسل.</p>
       </div>
-      <p class="form-guide">اكتب الاسم فقط بدون كلمات إضافية، املأ حقول الوثيقة فقط إذا كان طلبك وثيقة، وحقل الجهة فقط إذا كان طلبك تأييد.</p>
+      <p class="form-guide">أولاً حدّد: تريد وثيقة لو تأييد؟ اكتب بالعربي وبدون غلط، والاسم فقط بدون كلمات إضافية.</p>
 
       <div class="wizard-card">
         <div id="wizardZone">
           <div class="progress-zone">
             <div class="progress-steps">
               <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-              <div class="pstep active" id="ps1"><div class="dot">1</div><div class="lbl">بيانات الطالب</div></div>
+              <div class="pstep active" id="ps1"><div class="dot">1</div><div class="lbl">وثيقة لو تأييد</div></div>
               <div class="pstep" id="ps2"><div class="dot">2</div><div class="lbl">نوع الطلب</div></div>
               <div class="pstep" id="ps3"><div class="dot">3</div><div class="lbl">الجهة والتأكيد</div></div>
             </div>
@@ -830,9 +834,18 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
               <form id="reqForm" novalidate>
                 <!-- STEP 1 -->
                 <div class="wstep show" id="wstep1">
-                  <h3>بيانات الطالب</h3>
-                  <p class="wsub">الاسم الكامل والقسم والمرحلة — بالترتيب نفسه في فورم الكلية الرسمي.</p>
+                  <h3>شنو تريد؟ وثيقة لو تأييد</h3>
+                  <p class="wsub">حدّد نوع طلبك أولاً، وبعدها املأ بياناتك.</p>
+                  <div class="arabic-note">تعليمات مهمة: اكتب بالعربي وبدون غلط — الاسم والجهة كما هي في مستمسكاتك الرسمية تماماً.</div>
                   <div class="form-grid">
+                    <div class="field full" id="bookKindField">
+                      <label>نوع الطلب <span class="req">*</span></label>
+                      <div class="radio-row kind-row" id="bookKindRow" role="radiogroup" aria-label="نوع الطلب">
+                        <label class="radio-chip gold kind-chip"><input type="radio" name="bookKind" value="doc"><span>وثيقة</span></label>
+                        <label class="radio-chip gold kind-chip"><input type="radio" name="bookKind" value="cert"><span>تأييد</span></label>
+                      </div>
+                      <p class="field-note">الوثيقة تُطلب من مدرستك أو إعداديتك، والتأييد يثبت أنك مستمر بالدراسة ويُوجَّه للجهة التي تطلبه.</p>
+                    </div>
                     <div class="field full">
                       <label for="fName">الاسم الكامل <span class="req">*</span></label>
                       <input type="text" id="fName" placeholder="أدخل إجابتك" autocomplete="name" maxlength="100" />
@@ -859,7 +872,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
                         </optgroup>
                       </select>
                     </div>
-                    <div class="field full">
+                    <div class="field full" id="stageField">
                       <label>المرحلة <span class="req">*</span></label>
                       <div class="radio-row" role="radiogroup" aria-label="المرحلة">
                         <label class="radio-chip"><input type="radio" name="stage" value="الأولى"><span>الأولى</span></label>
@@ -869,7 +882,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
                       </div>
                     </div>
                   </div>
-                  <span class="step-error" id="err1">يرجى إكمال الاسم الكامل والقسم والمرحلة قبل المتابعة.</span>
+                  <span class="step-error" id="err1">يرجى تحديد وثيقة لو تأييد وإكمال الاسم الكامل والقسم قبل المتابعة.</span>
                   <div class="wizard-nav">
                     <span class="sp"></span>
                     <button type="button" class="btn btn-navy" onclick="wizardNext(1)">التالي: الدراسة
@@ -1186,15 +1199,15 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           طلبات الطلبة
           <span class="cnt" id="sideCount">0</span>
         </a>
-        <button class="side-item" onclick="scrollTemplates(event)">
+        <button class="side-item" id="navTemplates" onclick="scrollTemplates(event)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
           القوالب
         </button>
-        <button class="side-item" onclick="showPublic()">
+        <button class="side-item" id="navPreview" onclick="showPublic()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           معاينة موقع الطلبة
         </button>
-        <button class="side-item" onclick="scrollSettings(event)">
+        <button class="side-item" id="navSettings" onclick="scrollSettings(event)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           إعدادات الموقع
         </button>
@@ -1202,7 +1215,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       <div class="side-foot">
         <div class="side-user">
           <span class="avatar">ح</span>
-          <span><b style="color:#fff;display:block;line-height:1.4">م.م. حسن يوسف هاشم</b><span style="color:#8fa9c4;font-size:12px">مدير شعبة الشؤون والتسجيل</span></span>
+          <span><b id="sideUserName" style="color:#fff;display:block;line-height:1.4">م.م. حسن يوسف هاشم</b><span id="sideUserRole" style="color:#8fa9c4;font-size:12px">مدير شعبة الشؤون والتسجيل</span></span>
         </div>
         <button class="logout-btn" onclick="doLogout()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
@@ -1214,7 +1227,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     <div class="admin-main">
       <div class="admin-head">
         <div>
-          <h2>لوحة المعلومات</h2>
+          <h2 id="adminTitle">لوحة المعلومات</h2>
           <p>شعبة الشؤون والتسجيل · العام الدراسي 2026 / 2027</p>
         </div>
         <span class="live-badge" style="margin-inline-start:auto"><span class="live-dot"></span> النظام يعمل</span>
@@ -1223,12 +1236,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       <div class="stats">
         <div class="stat"><div class="v"><span data-count id="stTotal">0</span></div><div class="k">إجمالي الطلبات</div></div>
         <div class="stat gold"><div class="v"><span data-count id="stToday">0</span></div><div class="k">طلبات اليوم</div></div>
-        <div class="stat"><div class="v"><span data-count id="stDocs">0</span></div><div class="k">وثائق</div></div>
+        <div class="stat" id="statDocsCard"><div class="v"><span data-count id="stDocs">0</span></div><div class="k">وثائق</div></div>
         <div class="stat"><div class="v"><span data-count id="stCerts">0</span></div><div class="k">تأييدات</div></div>
       </div>
 
       <div class="admin-grid">
-        <div class="card">
+        <div class="card" id="chartCard">
           <h3>حركة الطلبات</h3>
           <p class="csub">عدد الطلبات الواردة في آخر 7 أيام</p>
           <div class="chart" id="chart"></div>
@@ -1630,9 +1643,60 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     return "";
   }
   function newOutFormat(L, seq){ return "ش ط/" + L + "/" + seq + "/1802"; }
+  /* أرقام صادر الكتب المتلفة (202 كتاب، قائمة علي 2026-12-13): مكانها
+     بالصادر يرجع يمتلئ من جديد حتى لا تصير فجوة — الوثيقة الجديدة تأخذ
+     أصغر مكان فارغ بقسمها بتاريخ جديد، وبعد نفاد الفراغات يكمل التسلسل
+     بعد الأعلى. حرف المختبرات الطبية في الكود «م» (علي وصفها ط/م) —
+     نبقي صيغة الصادر الحالية كما هي. التأييد لا علاقة له بالصادر أبداً. */
+  var DESTROYED_OUTGOING = {
+    "ع": [3,7,11,20,60,62,64,65,67,79,104,112,182,206,210,211,213,215,235,240,243,250,251,252,254],
+    "ك": [11,51,61,73,77,79,81,82,89,90,115,123,124,125,133,142,144,146,150,162,166,172,173,177,181,183,184,186,187,188,199,205,209,211,213,215,219,221,228,230,232,233,235,238,240,242,245,247,249,250,251,261,290],
+    "ت": [20,30,31,33,42,43,44,48,49,51,52,53],
+    "ط": [73,74,75,76,80,82,83,87,88,94,96,97,101,102,103,104,107,108,113,114,117,118,120,121,128,141],
+    "ن": [9,12,13,15,17,57,58,78,79,89,92,97,106,109,112,113,114,115,127,128,129,130,132,135,137,140,145,146,156],
+    "هـ": [6,11,34,41,43,48,63,67,74,76,78,80,81,88,108,111,113,127,130,132,136,152,162,164,166,168,169,170,171,173,175,176,184,185,187,190,192,194,197,199,209,213],
+    "م": [8,9,15,17,22,25,27,28,33,34,35,37,41,45,49]
+  };
+  function isCertReq(r){ return !!r && r.type === "cert"; }
+  /* حالة الصادر الحية: التسلسلات المستعملة فعلاً على وثائق حية فقط —
+     التأييدات القديمة بأرقام صادر لا تحجز شيئاً ولا تُحتسب. */
+  function outgoingState(){
+    var used = {}, max = {};
+    requests.forEach(function(r){
+      if(isCertReq(r)) return;
+      [r.outgoing, r._outNum].forEach(function(out){
+        if(!out) return;
+        var L = parseOutLetter(out) || deptLetter(r.dept); if(!L) return;
+        var seq = parseOutSeq(out); if(!seq) return;
+        if(!used[L]) used[L] = {};
+        used[L][seq] = true;
+        if(seq > (max[L] || 0)) max[L] = seq;
+      });
+    });
+    return { used: used, max: max };
+  }
+  /* التسلسل التالي لقسم: أصغر فراغ متلف غير مستعمل على كتاب حي،
+     وإلا بعد أعلى تسلسل حي. يحدّث الحالة حتى لا يتكرر داخل الدفعة. */
+  function nextOutgoingSeq(L, state){
+    if(!state.used[L]) state.used[L] = {};
+    var gaps = (DESTROYED_OUTGOING[L] || []).slice().sort(function(a,b){ return a - b; });
+    for(var i = 0; i < gaps.length; i++){
+      if(!state.used[L][gaps[i]]){
+        state.used[L][gaps[i]] = true;
+        if(gaps[i] > (state.max[L] || 0)) state.max[L] = gaps[i];
+        return gaps[i];
+      }
+    }
+    var seq = (state.max[L] || 0) + 1;
+    while(state.used[L][seq]) seq++;
+    state.used[L][seq] = true;
+    state.max[L] = seq;
+    return seq;
+  }
   function maxOutSeq(){
     var max = {};
     requests.forEach(function(r){
+      if(isCertReq(r)) return;
       [r.outgoing, r._outNum].forEach(function(out){
         if(!out) return;
         var L = parseOutLetter(out) || deptLetter(r.dept); if(!L) return;
@@ -1646,9 +1710,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
      تسلسله وتاريخه وتُحوَّل صيغته للصيغة الجديدة، ومن لا رقم له يأخذ
      التسلسل التالي في قسمه بترتيب رقم الطلب من الأصغر للأكبر. */
   function assignOutgoing(list){
-    var max = maxOutSeq();
+    var state = outgoingState();
     var fresh = [];
     list.forEach(function(r){
+      if(isCertReq(r)){ r._outNum = ""; r._outDate = ""; r._outNew = false; return; }
       var L = deptLetter(r.dept);
       if(r.outgoing){
         var s = parseOutSeq(r.outgoing);
@@ -1664,8 +1729,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     fresh.sort(function(a,b){ return reqNum(a) - reqNum(b); });
     fresh.forEach(function(r){
       var L = deptLetter(r.dept);
-      max[L] = (max[L] || 0) + 1;
-      r._outNum = newOutFormat(L, max[L]);
+      r._outNum = newOutFormat(L, nextOutgoingSeq(L, state));
       r._outDate = todayStr(0);
       r._outNew = true;
     });
@@ -1677,18 +1741,19 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
      حتى لا يتحدث تاريخ الكتب بعدها أبداً. */
   var outgoingMigrated = false;
   function migrateOldOutgoing(){
-    if(outgoingMigrated || !db) return;
+    if(outgoingMigrated || !db || currentRole !== "ali") return;
     outgoingMigrated = true;
     db.collection("settings").doc("site").get().then(function(snap){
       var st = snap.exists ? (snap.data() || {}) : {};
       var dateFixDone = !!st.outDateFixDone;
       var today = todayStr(0);
-      var max = maxOutSeq();
+      var state = outgoingState();
       var updates = [];
       var unnumbered = [];
       var seen = {};
       var dupes = [];
       requests.forEach(function(r){
+        if(isCertReq(r)) return;
         if(r.status !== "printed") return;
         var L = deptLetter(r.dept); if(!L) return;
         if(r.outgoing){
@@ -1710,14 +1775,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       dupes.forEach(function(r){
         var sL = parseOutLetter(r.outgoing) || deptLetter(r.dept);
         if(!sL) return;
-        max[sL] = (max[sL] || 0) + 1;
-        updates.push({ id: r.id, outgoing: newOutFormat(sL, max[sL]), outgoingDate: r.outgoingDate || today, outgoingPrev: r.outgoing });
+        updates.push({ id: r.id, outgoing: newOutFormat(sL, nextOutgoingSeq(sL, state)), outgoingDate: r.outgoingDate || today, outgoingPrev: r.outgoing });
       });
       unnumbered.sort(function(a,b){ return reqNum(a) - reqNum(b); });
       unnumbered.forEach(function(r){
         var L = deptLetter(r.dept);
-        max[L] = (max[L] || 0) + 1;
-        updates.push({ id: r.id, outgoing: newOutFormat(L, max[L]), outgoingDate: today });
+        updates.push({ id: r.id, outgoing: newOutFormat(L, nextOutgoingSeq(L, state)), outgoingDate: today });
       });
       var done = function(){
         if(!dateFixDone) db.collection("settings").doc("site").set({ outDateFixDone: true }, { merge: true }).catch(function(){});
@@ -1827,6 +1890,13 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     return r;
   }
   var requests = [];
+  /* الدور الحالي: "ali" يدخل الصفحتين (وثائق وتأييدات)، "staff" نافذة
+     التأييدات فقط. يُحدَّد من بريد تسجيل الدخول نفسه. */
+  var currentRole = "";
+  function isStaffRole(){ return currentRole === "staff"; }
+  function visibleRequests(){
+    return isStaffRole() ? requests.filter(function(r){ return r.type === "cert"; }) : requests;
+  }
   var feedRequests = [];
   var feedSeen = {};
   var selected = {};
@@ -1842,29 +1912,46 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(!dbErrorShown){ dbErrorShown = true; toast(msg); }
   }
   var requestsSubscribed = false;
+  var subscribedRole = "";
+  var requestUnsubs = [];
   function subscribeRequests(){
-    /* لوحة الإدارة فقط: لا تُفتح مستمعات الطلبات إلا بعد تسجيل دخول الموظف.
-       فتح المجموعة كاملة لكل زائر كان يحرق الحصة اليومية المجانية. */
-    if(requestsSubscribed) return;
+    /* لوحة الإدارة فقط: لا تُفتح مستمعات الطلبات إلا بعد تسجيل الدخول.
+       علي يرى كل الطلبات، والموظف يستعلم عن التأييدات فقط من الأساس
+       (where type=cert) فلا تصل الوثائق إلى متصفحه أصلاً. */
+    if(requestsSubscribed && subscribedRole === currentRole) return;
+    requestUnsubs.forEach(function(u){ try{ u(); }catch(e){} });
+    requestUnsubs = [];
     requestsSubscribed = true;
+    subscribedRole = currentRole;
+    requests = []; feedRequests = []; feedSeen = {}; selected = {};
     var list = $("adminFeedList");
     if(list) list.innerHTML = '<li class="feed-item"><span class="fm" style="font-size:14px">جارٍ تحميل أحدث الطلبات…</span></li>';
     if(!db){ handleDbError(); return; }
-    /* أحدث 8 طلبات لحظياً — للوحة الإدارة فقط */
-    db.collection("requests").orderBy("createdAt", "desc").limit(8).onSnapshot(function(snap){
+    if(isStaffRole()){
+      requestUnsubs.push(db.collection("requests").where("type", "==", "cert").onSnapshot(function(snap){
+        requests = snap.docs.map(docToReq).sort(function(a,b){ return reqNum(b) - reqNum(a); });
+        feedRequests = requests.slice(0, 8);
+        dbErrorShown = false;
+        renderFeed();
+        if(!$("viewAdmin").classList.contains("hidden")) renderDashboard(false);
+      }, function(err){ handleDbError(err); }));
+      return;
+    }
+    /* أحدث 8 طلبات لحظياً — للوحة علي */
+    requestUnsubs.push(db.collection("requests").orderBy("createdAt", "desc").limit(8).onSnapshot(function(snap){
       feedRequests = snap.docs.map(docToReq);
       dbErrorShown = false;
       renderFeed();
-    }, function(err){ handleDbError(err); });
-    /* المجموعة كاملة: لوحة الموظفين — تحديثات لحظية لأن وصول طلب جديد
-       أثناء عمل الموظف يجب أن يظهر فوراً. تُقرأ مرة واحدة عند الدخول
-       ثم التغييرات فقط، لا عند كل زائر. */
-    db.collection("requests").orderBy("createdAt", "desc").onSnapshot(function(snap){
+    }, function(err){ handleDbError(err); }));
+    /* المجموعة كاملة: لوحة علي — تحديثات لحظية لأن وصول طلب جديد
+       أثناء العمل يجب أن يظهر فوراً. */
+    requestUnsubs.push(db.collection("requests").orderBy("createdAt", "desc").onSnapshot(function(snap){
       requests = snap.docs.map(docToReq);
       migrateOldOutgoing();
+      backfillDocKeys();
       dbErrorShown = false;
       if(!$("viewAdmin").classList.contains("hidden")) renderDashboard(false);
-    }, function(err){ handleDbError(err); });
+    }, function(err){ handleDbError(err); }));
   }
 
   /* ---------- إعدادات الموقع (Firestore: settings/site) ---------- */
@@ -1934,7 +2021,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   window.collectSchools = function(){
     var ta = $("setSchools");
-    if(!ta) return;
+    if(!ta || isStaffRole()) return;
     var seen = {}, out = [];
     var add = function(v){
       v = String(v || "").trim();
@@ -2083,6 +2170,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   };
 
   window.saveSettings = function(){
+    if(isStaffRole()){ toast("الإعدادات خاصة بعلي فقط"); return; }
     settingsAlertShow("");
     if(!db){
       settingsDbFailed = true;
@@ -2301,7 +2389,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     db.collection("templates").orderBy("order").get().then(function(snap){
       if(snap.empty && !templatesSeedTried){
         templatesSeedTried = true;
-        if(auth && auth.currentUser) seedBuiltinTemplates();
+        if(auth && auth.currentUser && currentRole === "ali") seedBuiltinTemplates();
         templatesList = BUILTIN_TEMPLATES.slice();
       } else {
         templatesList = sortTemplates(snap.docs.map(function(d){
@@ -2312,7 +2400,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
            الرسمية (وثيقة المذكر صارت «الصباحية» مع توحيد التصميم) —
            دون لمس الاسم أو القوالب المرفوعة. القراءة لا تعتمد عليها
            (الاحتياط أعلاه يغطي الجميع فوراً). */
-        if(auth && auth.currentUser && !templatesBackfillTried){
+        if(auth && auth.currentUser && currentRole === "ali" && !templatesBackfillTried){
           templatesBackfillTried = true;
           templatesList.forEach(function(x){
             var b = builtinTplById(x.id);
@@ -2379,13 +2467,18 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   var tplPickerMatches = null;
   function resolveStudentTemplate(){
     var g = selectedGender();
-    var matches = g ? matchTemplates("doc", g) : [];
+    var kind = selectedBookKind();
     var canonical = null;
-    var canonicalId = g === "male" ? "wathiqa-male" : "wathiqa-female";
-    for(var i = 0; i < matches.length; i++){
-      if(matches[i].id === canonicalId){ canonical = matches[i]; break; }
+    if(kind.indexOf("tpl:") === 0){
+      canonical = templateInList(kind.slice(4));
+    } else if(kind === "doc" || kind === "cert"){
+      var matches = g ? matchTemplates(kind, g) : matchTemplates(kind, "both");
+      var canonicalId = kind === "cert" ? "taeed" : (g === "male" ? "wathiqa-male" : "wathiqa-female");
+      for(var i = 0; i < matches.length; i++){
+        if(matches[i].id === canonicalId){ canonical = matches[i]; break; }
+      }
+      if(!canonical) canonical = matches.length ? matches[0] : templateById(canonicalId);
     }
-    if(!canonical) canonical = matches.length ? matches[0] : null;
     selectedTemplateId = canonical ? canonical.id : "";
     tplPickerMatches = null;
     renderTplPicker();
@@ -2426,22 +2519,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(!row) return;
     var others = templatesList.filter(function(t){ return tplKind(t) === "other"; });
     var sig = others.map(function(t){ return t.id; }).join("|");
-    var field = $("bookKindField");
     var sub = $("step2Sub");
-    if(others.length === 0){
-      /* الوثيقة وحدها للطلاب — نخفي صف نوع الكتاب كاملاً والوثيقة ضمنية */
-      if(field) field.classList.add("hidden");
-      var docRadio = document.querySelector('input[name="bookKind"][value="doc"]');
-      if(docRadio) docRadio.checked = true;
-      if(sub) sub.textContent = "حدّد دراستك وجنسك — وسيختار الموقع القالب المطابق تلقائياً.";
-      if(sig !== bookKindOthersSig){
-        bookKindOthersSig = sig;
-        row.querySelectorAll(".other-kind").forEach(function(el){ el.remove(); });
-      }
-      return;
-    }
-    if(field) field.classList.remove("hidden");
-    if(sub) sub.textContent = "حدّد دراستك وجنسك ونوع الكتاب — وسيختار الموقع القالب المطابق تلقائياً.";
+    if(sub) sub.textContent = "حدّد دراستك وجنسك — وسيختار الموقع القالب المطابق لطلبك تلقائياً.";
     if(sig === bookKindOthersSig) return;
     bookKindOthersSig = sig;
     var prev = selectedBookKind();
@@ -2551,8 +2630,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       /* العبارة الكاملة أولاً كما في كتب الكلية الجاهزة — ثم تحويلات الكلمات
          لمن لم تطابق عبارته الكاملة؛ (?!ة) تمنع مضاعفة «مستمرة» إلى «مستمرةة» */
       out = repAll(out, "ومازال مستمر بالدراسة و بناءاً على طلبه زود", "و مستمرة بالدراسة و بناءاً على طلبها زودت");
+      out = repAll(out, "الملصق صورته أعلاه هو احد", "الملصقة صورتها أعلاه هي احدى");
+      out = repAll(out, "الملصق صورته أعلاه هو أحد", "الملصقة صورتها أعلاه هي إحدى");
+      out = repAll(out, "ومازال مستمراً بالدراسة", "ومازالت مستمرة بالدراسة");
+      out = repAll(out, "ومازال مستمر بالدراسة", "ومازالت مستمرة بالدراسة");
       out = repAll(out, "الطالب (", "الطالبة (");
-      out = repAll(out, "هي احدى", "هي احد");
+      out = repAll(out, "هي احد طلبة", "هي احدى طلبة");
       /* الحارس (?!ة) وحده لا يكفي: Word يقسّم الكلمة على حدَّي run («مستمر» في
          آخر run و«ة» في أول الذي يليه كما في كتب الكلية نفسها) فيرى الحارس
          «<» لا «ة» فيضاعف الحرف. الحارس الثاني ينظر عبر وسوم الـ runs */
@@ -2565,10 +2648,13 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       out = repAll(out, "طلبهاا", "طلبها");
     } else if(gender === "male"){
       /* جنس فارغ (طلبات الطلاب الجديدة) يعني بلا تحويل — الصياغة الموحدة محايدة */
+      out = repAll(out, "الملصقة صورتها أعلاه هي احدى", "الملصق صورته أعلاه هو احد");
+      out = repAll(out, "الملصقة صورتها أعلاه هي إحدى", "الملصق صورته أعلاه هو أحد");
+      out = repAll(out, "ومازالت مستمرة بالدراسة", "ومازال مستمراً بالدراسة");
       out = repAll(out, "هي احدى", "هو احد");
       out = repAll(out, "هي إحدى", "هو أحد");
       out = repAll(out, "الطالبة", "الطالب");
-      out = repAll(out, "مستمرة", "مستمر");
+      out = out.replace(/مستمرة(?!ة)/g, "مستمر");
       out = repAll(out, "طلبها", "طلبه");
       out = repAll(out, "زودت", "زود");
     }
@@ -2663,8 +2749,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     /* القسم: في التأييد «قسم ( … /» وفي الوثيقة «قسم … /» */
     m = /قسم\s*\(\s*([^\/]+?)\s*\//.exec(text);
     if(m){
-      idx = text.indexOf(m[1], m.index);
-      add("القسم", idx, idx + m[1].length, m[1]);
+      var deptVal = m[1].replace(/\s*المرحلة\s+(الأولى|الثانية|الثالثة|الرابعة)\s*$/, "").trim();
+      idx = text.indexOf(deptVal, m.index);
+      add("القسم", idx, idx + deptVal.length, deptVal);
     } else {
       m = /قسم\s+([^\/]+?)\s*\//.exec(text);
       if(m){
@@ -2809,7 +2896,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       text = text.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
       text = text.replace(/\s+/g, " ").trim();
       if(!text) continue;
-      if(/حسن يوسف|وتفضلوا|نسخة منه|للحفظ|مدير التسجيل|مدير شعبة/.test(text)) continue;
+      if(/حسن يوسف|محمود سالم|عميد الكلية|وتفضلوا|نسخة منه|للحفظ|مدير التسجيل|مدير شعبة/.test(text)) continue;
       if(/^[\/ 0-9]+$/.test(text)) continue;
       paras.push(text);
     }
@@ -2842,13 +2929,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var body = paras.map(function(p){
       return '<p class="body-text">' + customParaHTML(p, tpl, r) + "</p>";
     }).join("");
+    var isCert = r.type === "cert" || tplKind(tpl) === "cert";
     var sign =
       '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>' +
-      '<div class="sign"><div class="name">' + SIGNER + '</div>' +
-      '<div class="role">' + SIGNER_ROLE + '</div>' +
+      '<div class="sign"><div class="name">' + (isCert ? "أ.د محمود سالم ثامر" : SIGNER) + '</div>' +
+      '<div class="role">' + (isCert ? "عميد الكلية" : SIGNER_ROLE) + '</div>' +
       '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     var studentWord = r.gender === "female" ? "الطالبة" : (r.gender === "male" ? "الطالب" : "الطالب/ة");
-    return officialHead(r.outgoing || "", outgoingDateText(r.outgoingDate)) + body + sign + copiesBlock(studentWord) + officialFoot();
+    return officialHead(isCert ? "" : (r.outgoing || ""), isCert ? "" : outgoingDateText(r.outgoingDate), isCert) + body + sign + copiesBlock(studentWord) + officialFoot();
   }
 
   /* مفتاح التمييز (flash) في المعاينة: للقوالب الرسمية أسماء الحقول القديمة، وللمرفوعة أسماء الحقول نفسها */
@@ -2872,7 +2960,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   function renderTplList(){
     var zone = $("tplList");
-    if(!zone) return;
+    if(!zone || isStaffRole()) return;
     if(!templatesList.length){
       zone.innerHTML = '<p class="field-note">لا توجد قوالب بعد — القوالب الرسمية تظهر هنا عند توفرها.</p>';
       return;
@@ -3124,6 +3212,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     reader.readAsArrayBuffer(file);
   };
   window.uploadTemplate = function(){
+    if(isStaffRole()){ toast("القوالب خاصة بعلي فقط"); return; }
     tplAlertShow("");
     var name = $("tplName").value.trim();
     var studyStyle = $("tplStudyStyle").value || "الصباحية";
@@ -3217,7 +3306,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(p.length !== 3) return "";
     return parseInt(p[2], 10) + " / " + parseInt(p[1], 10) + " / " + p[0];
   }
-  function officialHead(numText, dateText){
+  function officialHead(numText, dateText, hideNumline){
     var num = numText ? esc(numText) : "ش ط /";
     var dt = dateText ? esc(dateText) : "&nbsp;/&nbsp; / 2026";
     return '<img class="wm" src="' + WARKA_LOGO + '" alt="">' +
@@ -3233,7 +3322,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           '<div class="en2">AL-Warka College</div>' +
         '</div>' +
       '</div>' +
-      '<div class="numline">العدد: ' + num + '<br>التاريخ: ' + dt + '</div>';
+      (hideNumline ? '<div class="numline">&nbsp;</div>' : '<div class="numline">العدد: ' + num + '<br>التاريخ: ' + dt + '</div>');
   }
   /* Official college footer (verbatim from the college template footer1) */
   function officialFoot(){
@@ -3244,7 +3333,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function letterHTML(r){
     var female = r.gender === "female";
     var studentWord = female ? "الطالبة" : (r.gender === "male" ? "الطالب" : "الطالب/ة");
-    var head = officialHead(r.outgoing || "", outgoingDateText(r.outgoingDate));
+    var head = officialHead(r.type === "cert" ? "" : (r.outgoing || ""), r.type === "cert" ? "" : outgoingDateText(r.outgoingDate), r.type === "cert");
     var sign =
       '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>' +
       '<div class="sign"><div class="name">' + SIGNER + '</div>' +
@@ -3270,23 +3359,27 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       return head + body + docSign + copiesBlock(studentWord) + officialFoot();
     }
     var bodyC;
-    /* كلمة الدراسة في التأييد «الصباحية/المسائية» للجنسين كما في الكتب الجاهزة */
+    /* قالب التأييد الجديد (علي 2026-12-13): الملصقة صورتها أعلاه،
+       توقيع عميد الكلية، وبلا عدد/تاريخ صادر نهائياً */
     var studyWordC = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
+    var certSign =
+      '<p class="respect">وتفضلوا بقبول وافر الاحترام.</p>' +
+      '<div class="sign"><div class="name">أ.د محمود سالم ثامر</div>' +
+      '<div class="role">عميد الكلية</div>' +
+      '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     if(female){
-      /* نص التأييد للمؤنث مطابق للوورد (upload-5): «هي احد طلبة كليتنا»، «و مستمرة» */
-      bodyC = '<p class="body-text">نؤيد لكم بأن الطالبة ( ' + fill(r.name, "الاسم الكامل", "name") + ' ) هي احد طلبة كليتنا في قسم ( ' +
-        fill(r.dept, "القسم", "dept") + ' / المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
-        ' ) للعام للدراسي ' + YEAR + ' و مستمرة بالدراسة و بناءاً على طلبها زودت بهذا التأييد .</p>';
+      bodyC = '<p class="body-text">نؤيد لكم بأن الطالبة ( ' + fill(r.name, "الاسم الكامل", "name") + ' ) الملصقة صورتها أعلاه هي احدى طلبة كليتنا في قسم ( ' +
+        fill(r.dept, "القسم", "dept") + ' المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
+        ' ) للعام الدراسي ' + YEAR + ' ومازالت مستمرة بالدراسة، وبناءً على طلبها زودت بهذا التأييد.</p>';
     } else {
-      /* نص التأييد للمذكر مطابق للوورد: «هو احد طلبة كليتنا» (القالب يقول «هي احدى» خطأً) */
-      bodyC = '<p class="body-text">نؤيد لكم بأن الطالب ( ' + fill(r.name, "الاسم الكامل", "name") + ' ) هو احد طلبة كليتنا في قسم ( ' +
-        fill(r.dept, "القسم", "dept") + ' / المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
-        ' ) للعام للدراسي ' + YEAR + ' ومازال مستمر بالدراسة و بناءاً على طلبه زود بهذا التأييد .</p>';
+      bodyC = '<p class="body-text">نؤيد لكم بأن الطالب ( ' + fill(r.name, "الاسم الكامل", "name") + ' ) الملصق صورته أعلاه هو احد طلبة كليتنا في قسم ( ' +
+        fill(r.dept, "القسم", "dept") + ' المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
+        ' ) للعام الدراسي ' + YEAR + ' ومازال مستمراً بالدراسة، وبناءً على طلبه زود بهذا التأييد.</p>';
     }
     return head +
       '<p class="to-line">إلى/ ' + fill(r.dest, "الجهة الموجه لها التأييد", "dest") + '</p>' +
       '<p class="subj-line">م/ تأييد</p>' +
-      '<p class="greet">تحية طيبة..</p>' + bodyC + sign + copiesBlock(studentWord) + officialFoot();
+      '<p class="greet">تحية طيبة..</p>' + bodyC + certSign + copiesBlock(studentWord) + officialFoot();
   }
   /* ---------- Word export: fill the college's real .docx templates ----------
      The official templates live next to the site in templates/:
@@ -3450,7 +3543,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var raw = requestTokenValues(r, t);
     var values = {};
     for(var k in raw) values[k] = xmlEsc(raw[k]);
-    return fillMergeFields(out, values);
+    out = fillMergeFields(out, values);
+    if(r && r.type === "cert") out = applyNewCertTemplateXml(out, gender);
+    return out;
   }
   /* Split document.xml into: everything up to and including the <w:body…>
      open tag, the body children without the trailing <w:sectPr>, the sectPr
@@ -3480,6 +3575,37 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     return { pre: xml.slice(0, openEnd + 1), content: inner, sectPr: sectPr, post: xml.slice(closeIdx) };
   }
   var DOCX_PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  /* تحويل متن قالب التأييد القديم إلى القالب الجديد عند التنزيل:
+     صورة ملصقة + توقيع عميد الكلية. النصوص المتصلة فقط — إن كان القالب
+     المرفوع هو الجديد أصلاً لا يتغير شيء. */
+  function applyNewCertTemplateXml(xml, gender){
+    var out = String(xml || "");
+    out = repAll(out, "م.م. حسن يوسف هاشم", "أ.د محمود سالم ثامر");
+    out = repAll(out, "م.م حسن يوسف هاشم", "أ.د محمود سالم ثامر");
+    out = repAll(out, "مدير شعبة الشؤون والتسجيل", "عميد الكلية");
+    out = repAll(out, "مدير التسجيل وشؤون الطلبة", "عميد الكلية");
+    if(gender === "female"){
+      out = repAll(out, ") هي احدى طلبة", ") الملصقة صورتها أعلاه هي احدى طلبة");
+      out = repAll(out, ") هي احد طلبة", ") الملصقة صورتها أعلاه هي احدى طلبة");
+    } else if(gender === "male"){
+      out = repAll(out, ") هو احد طلبة", ") الملصق صورته أعلاه هو احد طلبة");
+      out = repAll(out, ") هو أحد طلبة", ") الملصق صورته أعلاه هو أحد طلبة");
+    }
+    return out;
+  }
+  /* مسح سطر العدد/التاريخ من ترويسة التأييد: لا رقم صادر ولا تاريخ
+     صادر يظهران في التأييد المطبوع نهائياً. */
+  function clearNumlineXml(xml){
+    var out = String(xml || "");
+    out = out.replace(/<w:t([^>]*)>\s*ش\s*ط\s*<\/w:t>/g, "<w:t$1></w:t>");
+    var di = out.indexOf("التاريخ");
+    if(di !== -1){
+      var head = out.slice(0, di), tail = out.slice(di);
+      tail = tail.replace(/<w:t([^>]*)>\s*2026\s*<\/w:t>/, "<w:t$1></w:t>");
+      out = head + tail;
+    }
+    return out;
+  }
   /* تعبئة سطر «العدد/التاريخ» في ترويسة القالب: «ش ط» تصير رقم الصادر
      الكامل وخانات التاريخ تُملأ بتاريخ الصدور. إن غابت «ش ط» يرجع
      النص كما هو (قالب مرفوع بلا سطر عدد). */
@@ -3587,7 +3713,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             numParts.forEach(function(np, j){
               var newName = "word/headerOut" + i + "x" + j + ".xml";
               var newRid = "rIdOut" + i + "x" + j;
-              newFiles.push({ name: newName, xml: fillNumlineXml(np.xml, list[i]._outNum, list[i]._outDate) });
+              newFiles.push({ name: newName, xml: list[i].type === "cert" ? clearNumlineXml(np.xml) : fillNumlineXml(np.xml, list[i]._outNum, list[i]._outDate) });
               if(np.relsXml) newFiles.push({ name: "word/_rels/headerOut" + i + "x" + j + ".xml.rels", xml: np.relsXml });
               ctAdd += '<Override PartName="/' + newName + '" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>';
               relAdd += '<Relationship Id="' + newRid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="' + newName.replace(/^word\//, "") + '"/>';
@@ -3703,6 +3829,21 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     ev.preventDefault();
     $("adminTableZone").scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
   };
+  /* نافذة الموظفين للتأييدات فقط: إخفاء القوالب والإعدادات ومعاينة
+     موقع الطلبة وإحصائية الوثائق، وقفل فلتر النوع على التأييدات. */
+  function applyRoleUI(){
+    var staff = isStaffRole();
+    ["navTemplates","navSettings","navPreview","templatesZone","settingsZone","statDocsCard"].forEach(function(id){
+      var el = $(id); if(el) el.classList.toggle("hidden", staff);
+    });
+    var ft = $("filterType");
+    if(ft){ if(staff) ft.value = "cert"; ft.disabled = staff; ft.classList.toggle("hidden", staff); }
+    var title = $("adminTitle");
+    if(title) title.textContent = staff ? "نافذة التأييدات" : "لوحة المعلومات";
+    var un = $("sideUserName"), ur = $("sideUserRole");
+    if(un) un.textContent = staff ? "موظف التأييدات" : "م.م. حسن يوسف هاشم";
+    if(ur) ur.textContent = staff ? "تأييدات فقط" : "مدير شعبة الشؤون والتسجيل";
+  }
   function loginFail(){
     $("loginErr").classList.add("show");
     var card = $("loginCard");
@@ -3714,24 +3855,29 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     ev.preventDefault();
     var u = $("loginUser").value.trim();
     var p = $("loginPass").value;
-    if(u !== "Ali" || !p || !auth){ loginFail(); return; }
+    var loginMap = { "ali": { email: "ali@warkaa.local", role: "ali", name: "Ali" },
+                     "staff": { email: "staff@warkaa.local", role: "staff", name: "Staff" } };
+    var acct = loginMap[u.toLowerCase()];
+    if(!acct || !p || !auth){ loginFail(); return; }
     var btn = $("loginBtn");
     if(btn){ btn.disabled = true; btn.style.opacity = ".65"; }
     $("loginErr").classList.remove("show");
-    auth.signInWithEmailAndPassword("ali@warkaa.local", p).then(function(cred){
+    auth.signInWithEmailAndPassword(acct.email, p).then(function(cred){
       $("loginPass").value = "";
       var user = (cred && cred.user) ? cred.user : auth.currentUser;
       if(user && !user.displayName){
         try{
-          var pr = user.updateProfile({displayName: "Ali"});
+          var pr = user.updateProfile({displayName: acct.name});
           if(pr && pr.catch) pr.catch(function(){});
         }catch(e){}
       }
+      currentRole = acct.role;
+      applyRoleUI();
       showView("admin");
       subscribeRequests();
       renderDashboard(true);
-      fillSettingsForm();
-      toast("مرحباً بك — تم تسجيل الدخول إلى نظام إدارة الطلبات");
+      if(!isStaffRole()) fillSettingsForm();
+      toast(isStaffRole() ? "مرحباً بك — نافذة التأييدات" : "مرحباً بك — تم تسجيل الدخول إلى نظام إدارة الطلبات");
     }).catch(function(){
       loginFail();
     }).then(function(){
@@ -3740,6 +3886,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   });
   window.doLogout = function(){
     function backToLogin(){
+      currentRole = "";
+      requestUnsubs.forEach(function(u){ try{ u(); }catch(e){} });
+      requestUnsubs = []; requestsSubscribed = false; subscribedRole = "";
+      requests = []; feedRequests = []; selected = {};
       $("loginPass").value = "";
       window.showLogin();
       toast("تم تسجيل الخروج بنجاح");
@@ -3761,7 +3911,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var d = {
       name: $("fName").value,
       gender: gender ? gender.value : "",
-      type: tpl ? tpl.kind : "doc",
+      type: (function(){ var k = selectedBookKind(); return (k === "doc" || k === "cert") ? k : (tpl ? tpl.kind : "doc"); })(),
       templateId: tpl ? tpl.id : "",
       templateName: tpl ? tpl.name : "",
       dest: "",
@@ -3845,7 +3995,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       ["المرحلة", d.stage || "—"],
       ["الدراسة", d.study || "—"],
       ["الجنس", d.gender === "female" ? "طالبة" : (d.gender === "male" ? "طالب" : "—")],
-      ["نوع القالب", d.templateName || "—"]
+      ["نوع الطلب", d.type === "cert" ? "تأييد" : (d.type === "doc" ? "وثيقة" : (d.templateName || "—"))]
     ];
     var fDest = $("fDest");
     var dt = fDest ? fDest.getAttribute("data-token") : "";
@@ -3860,11 +4010,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   window.wizardNext = function(from){
     if(from === 1){
       var err1 = $("err1");
+      var kindOk = selectedBookKind() !== "";
       var nameOk = $("fName").value.trim().length > 0;
       var deptOk = $("fDept").value !== "";
-      var stageOk = !!document.querySelector('input[name="stage"]:checked');
+      var stageOk = selectedBookKind() !== "cert" || !!document.querySelector('input[name="stage"]:checked');
       $("fName").classList.toggle("err", !nameOk);
-      if(!nameOk || !deptOk || !stageOk){
+      if(!kindOk || !nameOk || !deptOk || !stageOk){
         err1.classList.add("show");
         if(!nameOk) $("fName").focus();
         return;
@@ -3896,7 +4047,13 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   });
   document.querySelectorAll('input[name="gender"]').forEach(function(el){ el.addEventListener("change", function(){ resolveStudentTemplate(); refreshFormUI(previewFlashKey("name")); }); });
   var bkRow = $("bookKindRow");
-  if(bkRow) bkRow.addEventListener("change", function(){ resolveStudentTemplate(); });
+  function applyKindUI(){
+    var isCert = selectedBookKind() === "cert";
+    var sf = $("stageField");
+    if(sf) sf.classList.toggle("hidden", !isCert);
+  }
+  if(bkRow) bkRow.addEventListener("change", function(){ applyKindUI(); resolveStudentTemplate(); });
+  applyKindUI();
   document.querySelectorAll('input[name="stage"]').forEach(function(el){ el.addEventListener("change", function(){ refreshFormUI(previewFlashKey("stage")); }); });
   document.querySelectorAll('input[name="study"]').forEach(function(el){ el.addEventListener("change", function(){ refreshFormUI(previewFlashKey("study")); }); });
 
@@ -3956,13 +4113,76 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     });
   }
 
+  /* منع تكرار الوثيقة: مفتاح هوية من الاسم المطبع + القسم يُحفظ في
+     مجموعة docKeys (بدون الاسم نفسه). التأييد لا يُمنع أبداً ويقدر
+     الطالب يكتب طلب تأييد ثانياً. إن لم تُنشر قواعد docKeys بعد،
+     يرجع الإرسال للطريقة القديمة بدل أن ينكسر. */
+  function normalizeIdentity(name, dept){
+    var n = String(name || "")
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/\s+/g, " ").trim();
+    return n + "|" + String(dept || "").trim();
+  }
+  function identityKey(name, dept){
+    var text = normalizeIdentity(name, dept);
+    function fnv(){
+      var h1 = 0x811c9dc5, h2 = 0x01000193;
+      for(var i = 0; i < text.length; i++){
+        h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+        h2 = Math.imul(h2 + text.charCodeAt(i), 0x85ebca6b) >>> 0;
+      }
+      return Promise.resolve("k" + h1.toString(16) + h2.toString(16));
+    }
+    try{
+      if(window.crypto && crypto.subtle && crypto.subtle.digest){
+        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+          var hex = "";
+          new Uint8Array(buf).forEach(function(b){ hex += ("0" + b.toString(16)).slice(-2); });
+          return "k" + hex;
+        }).catch(fnv);
+      }
+    }catch(e){}
+    return fnv();
+  }
+  var docKeysBackfilled = false;
+  function backfillDocKeys(){
+    /* علي فقط: تسجيل مفاتيح الوثائق القديمة حتى يشملها منع التكرار.
+       يفشل بصمت إن لم تُنشر القواعد بعد. */
+    if(docKeysBackfilled || !db || currentRole !== "ali") return;
+    var docs = requests.filter(function(r){ return r.type === "doc" && r.name && r.dept; });
+    if(!docs.length) return;
+    docKeysBackfilled = true;
+    Promise.all(docs.map(function(r){
+      return identityKey(r.name, r.dept).then(function(key){ return { key: key, dept: r.dept }; });
+    })).then(function(items){
+      var seen = {}, uniq = [];
+      items.forEach(function(it){ if(!seen[it.key]){ seen[it.key] = true; uniq.push(it); } });
+      var chain = Promise.resolve();
+      for(var i = 0; i < uniq.length; i += 450){
+        (function(chunk){
+          chain = chain.then(function(){
+            var batch = db.batch();
+            chunk.forEach(function(it){
+              batch.set(db.collection("docKeys").doc(it.key),
+                { dept: it.dept, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            });
+            return batch.commit();
+          });
+        })(uniq.slice(i, i + 450));
+      }
+      return chain;
+    }).catch(function(){ docKeysBackfilled = false; });
+  }
+
   $("reqForm").addEventListener("submit", function(ev){
     ev.preventDefault();
     var d = formData();
     if(isMorningOnly(d.dept)) d.study = "صباحية";
-    if(!d.name.trim() || !d.dept || !d.stage || !d.study || !d.gender || !d.templateId){
+    if(!selectedBookKind() || !d.name.trim() || !d.dept || (d.type === "cert" && !d.stage) || !d.study || !d.gender || !d.templateId){
       toast("يرجى إكمال جميع الحقول المطلوبة قبل الإرسال");
-      setStep((!d.name.trim() || !d.dept || !d.stage) ? 1 : 2, "back");
+      setStep((!selectedBookKind() || !d.name.trim() || !d.dept || (d.type === "cert" && !d.stage)) ? 1 : 2, "back");
       return;
     }
     /* الخطوة 3: حقل الجهة/المدرسة (إن وُجد في القالب) + أي حقول إضافية من القالب —
@@ -4005,34 +4225,84 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       var lastSubmit = parseInt(localStorage.getItem("warkaa_last_submit") || "0", 10);
       if(Date.now() - lastSubmit < 60000){ btn.disabled = false; toast("أرسلت طلباً قبل قليل — انتظر دقيقة قبل إرسال طلب آخر"); return; }
     }catch(e){}
-    nextRequestNumber(1).then(function(next){
-      var id = "WU-" + next + "-" + makeTrackToken();
-      var payload = {
-        name: d.name.trim(),
-        department: d.dept,
-        dept: d.dept,
-        stage: d.stage,
-        study: d.study,
-        gender: d.gender,
-        type: d.type,
-        templateId: d.templateId,
-        templateName: d.templateName,
-        dest: d.dest.trim(),
-        extra: d.extra,
-        status: "new",
-        date: todayStr(0),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-      return db.collection("requests").doc(id).set(payload).then(function(){ return id; });
-    }).then(function(id){
+    var payloadBase = {
+      name: d.name.trim(),
+      department: d.dept,
+      dept: d.dept,
+      stage: d.stage,
+      study: d.study,
+      gender: d.gender,
+      type: d.type,
+      templateId: d.templateId,
+      templateName: d.templateName,
+      dest: d.dest.trim(),
+      extra: d.extra,
+      status: "new",
+      date: todayStr(0)
+    };
+    function finishOk(id){
       btn.disabled = false;
       try{ localStorage.setItem("warkaa_last_submit", String(Date.now())); }catch(e){}
       lastMyId = id;
       showSuccess({ id: id, name: d.name.trim() });
-    }).catch(function(err){
+    }
+    function finishErr(err){
       btn.disabled = false;
+      if(err && err.message === "duplicate-doc"){
+        toast("أنت مقدّم وثيقة سابقاً بهذا الاسم والقسم — الوثيقة لا تُقدَّم من جديد. إذا تحتاج تأييداً اختر «تأييد» وقدّم طلباً جديداً.");
+        setStep(1, "back");
+        return;
+      }
       toast("تعذّر إرسال الطلب — " + dbErrorMessage(err));
-    });
+    }
+    function plainSubmit(){
+      return nextRequestNumber(1).then(function(next){
+        var id = "WU-" + next + "-" + makeTrackToken();
+        var payload = {};
+        for(var k in payloadBase) payload[k] = payloadBase[k];
+        payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        return db.collection("requests").doc(id).set(payload).then(function(){ return id; });
+      });
+    }
+    if(d.type !== "doc"){
+      plainSubmit().then(finishOk).catch(finishErr);
+      return;
+    }
+    /* وثيقة: فحص المفتاح ثم إنشاء الطلب والمفتاح بمعاملة واحدة */
+    identityKey(d.name, d.dept).then(function(key){
+      var keyRef = db.collection("docKeys").doc(key);
+      return keyRef.get().then(function(snap){
+        if(snap.exists) throw new Error("duplicate-doc");
+        var counterRef = db.collection("counters").doc("requests");
+        return db.runTransaction(function(tx){
+          return tx.get(keyRef).then(function(ks){
+            if(ks.exists) throw new Error("duplicate-doc");
+            return tx.get(counterRef).then(function(cs){
+              var last = 1006;
+              if(cs.exists){
+                var v = parseInt(cs.data().last, 10);
+                if(!isNaN(v) && v >= 1006) last = v;
+              }
+              var next = last + 1;
+              var id = "WU-" + next + "-" + makeTrackToken();
+              var payload = {};
+              for(var k in payloadBase) payload[k] = payloadBase[k];
+              payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+              tx.set(counterRef, { last: next }, { merge: true });
+              tx.set(db.collection("requests").doc(id), payload);
+              tx.set(keyRef, { dept: d.dept, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+              return id;
+            });
+          });
+        });
+      }).catch(function(err){
+        if(err && err.message === "duplicate-doc") throw err;
+        /* قواعد docKeys غير منشورة بعد أو تعذر الوصول لها: لا نكسر
+           إرسال الطالب — نرجع للطريقة القديمة */
+        if(err && (err.code === "permission-denied" || err.code === "unavailable")) return plainSubmit();
+        throw err;
+      });
+    }).then(finishOk).catch(finishErr);
   });
 
   function showSuccess(req){
@@ -4065,6 +4335,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     $("wizardZone").classList.remove("hidden");
     $("reqForm").reset();
     dynValues = {};
+    applyKindUI();
     resolveStudentTemplate();
     buildDynFields();
     setStep(1, "back");
@@ -4172,7 +4443,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     }
     var isFirst = Object.keys(feedSeen).length === 0;
     list.innerHTML = "";
-    feedRequests.forEach(function(r){
+    feedRequests.filter(function(r){ return !isStaffRole() || r.type === "cert"; }).forEach(function(r){
       var isNew = !feedSeen[r.id] && !isFirst;
       var li = document.createElement("li");
       li.className = "feed-item" + (isNew ? " enter" : "");
@@ -4196,7 +4467,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var fdEl = $("filterDept"), fd = fdEl ? fdEl.value : "all";
     var fstEl = $("filterStudy"), fst = fstEl ? fstEl.value : "all";
     var qUp = q.toUpperCase();
-    return requests.filter(function(r){
+    return visibleRequests().filter(function(r){
       if(q && r.name.indexOf(q) === -1 && String(r.id).toUpperCase().indexOf(qUp) === -1) return false;
       if(ft !== "all" && r.type !== ft) return false;
       if(fs !== "all" && r.status !== fs) return false;
@@ -4207,16 +4478,17 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   function renderDashboard(animateStats){
     var t = todayStr(0);
-    animateCount($("stTotal"), requests.length);
-    animateCount($("stToday"), requests.filter(function(r){ return r.date === t; }).length);
-    animateCount($("stDocs"), requests.filter(function(r){ return r.type === "doc"; }).length);
-    animateCount($("stCerts"), requests.filter(function(r){ return r.type === "cert"; }).length);
-    $("sideCount").textContent = requests.length;
+    var vis = visibleRequests();
+    animateCount($("stTotal"), vis.length);
+    animateCount($("stToday"), vis.filter(function(r){ return r.date === t; }).length);
+    animateCount($("stDocs"), vis.filter(function(r){ return r.type === "doc"; }).length);
+    animateCount($("stCerts"), vis.filter(function(r){ return r.type === "cert"; }).length);
+    $("sideCount").textContent = vis.length;
     renderChart();
     var rows = filtered();
     var body = $("reqTableBody");
     if(!rows.length){
-      body.innerHTML = requests.length
+      body.innerHTML = vis.length
         ? '<tr class="empty-row"><td colspan="9">لا توجد طلبات مطابقة — جرّب تغيير البحث أو الفلتر.</td></tr>'
         : '<tr class="empty-row"><td colspan="9">لا توجد طلبات بعد — لم تصل أي طلبات إلى الشعبة حتى الآن.</td></tr>';
     } else {
@@ -4242,7 +4514,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(typeof updateRangeInfo === "function") updateRangeInfo();
     var qi = $("quickInfo");
     if(qi){
-      var allSorted = sortedByNum(requests);
+      var allSorted = sortedByNum(visibleRequests());
       qi.textContent = allSorted.length
         ? "المتوفر الآن: " + allSorted.length + " طلب — من " + allSorted[0].id + " إلى " + allSorted[allSorted.length-1].id
         : "لا توجد طلبات بعد";
@@ -4254,7 +4526,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     for(i = 6; i >= 0; i--){
       d = new Date(); d.setDate(d.getDate() - i);
       iso = d.toISOString().slice(0,10);
-      c = requests.filter(function(r){ return r.date === iso; }).length;
+      c = visibleRequests().filter(function(r){ return r.date === iso; }).length;
       counts.push(c);
       labels.push(i === 0 ? "اليوم" : days[d.getDay()]);
     }
@@ -4294,7 +4566,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     renderDashboard(false);
   });
   function findReq(id){
-    for(var i=0;i<requests.length;i++){ if(requests[i].id === id) return requests[i]; }
+    var vis = visibleRequests();
+    for(var i=0;i<vis.length;i++){ if(vis[i].id === id) return vis[i]; }
     return null;
   }
   $("reqTableBody").addEventListener("click", function(ev){
@@ -4368,7 +4641,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     }).catch(docxError);
   }
   window.downloadQuickBatch = function(n){
-    var all = applyBatchStudy(sortedByNum(requests));
+    var all = applyBatchStudy(sortedByNum(visibleRequests()));
     var chosen = all.slice(0, n);
     if(!chosen.length){ toast("لا توجد طلبات مطابقة لفلتر الدراسة المختار"); return; }
     var studyNote = batchStudyVal() === "all" ? "" : " (" + batchStudyVal() + " فقط)";
@@ -4389,12 +4662,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(from === null || to === null) return { error: "أدخل رقمي البداية والنهاية أولاً — مثال: من 1007 إلى 1011." };
     if(isNaN(from) || isNaN(to)) return { error: "صيغة الرقم غير صحيحة — اكتب الرقم كما يظهر بالجدول (مثل WU-1463-7W4DX) أو WU-1007 أو الرقم فقط 1007." };
     if(from > to) return { error: "رقم البداية (" + from + ") أكبر من رقم النهاية (" + to + ") — البداية يجب أن تكون أصغر من النهاية أو تساويها." };
-    var hasFrom = requests.some(function(r){ return reqNum(r) === from; });
-    var hasTo = requests.some(function(r){ return reqNum(r) === to; });
+    var hasFrom = visibleRequests().some(function(r){ return reqNum(r) === from; });
+    var hasTo = visibleRequests().some(function(r){ return reqNum(r) === to; });
     if(!hasFrom && !hasTo) return { error: "الرقمان WU-" + from + " و WU-" + to + " غير موجودين في الطلبات الحالية — تحقق من عمود «رقم الطلب» بالجدول." };
     if(!hasFrom) return { error: "رقم البداية WU-" + from + " غير موجود في الطلبات الحالية — تحقق منه في الجدول." };
     if(!hasTo) return { error: "رقم النهاية WU-" + to + " غير موجود في الطلبات الحالية — تحقق منه في الجدول." };
-    var inRange = sortedByNum(requests).filter(function(r){ var n = reqNum(r); return n >= from && n <= to; });
+    var inRange = sortedByNum(visibleRequests()).filter(function(r){ var n = reqNum(r); return n >= from && n <= to; });
     var list = applyBatchStudy(inRange);
     if(!list.length) return { error: "النطاق صحيح، لكن لا توجد فيه طلبات مطابقة لفلتر الدراسة («" + batchStudyVal() + "») — غيّر الفلتر إلى «الكل»." };
     return { list: list, from: from, to: to, totalInRange: inRange.length };
@@ -4420,8 +4693,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       info.textContent = res.error;
       btn.disabled = true;
       var from = parseRangeNum(fv), to = parseRangeNum(tv);
-      if(isNaN(from) || (typeof from === "number" && !requests.some(function(r){ return reqNum(r) === from; }))) $("rangeFrom").classList.add("err");
-      if(isNaN(to) || (typeof to === "number" && !requests.some(function(r){ return reqNum(r) === to; }))) $("rangeTo").classList.add("err");
+      if(isNaN(from) || (typeof from === "number" && !visibleRequests().some(function(r){ return reqNum(r) === from; }))) $("rangeFrom").classList.add("err");
+      if(isNaN(to) || (typeof to === "number" && !visibleRequests().some(function(r){ return reqNum(r) === to; }))) $("rangeTo").classList.add("err");
       return;
     }
     info.className = "range-info ok";
@@ -4443,15 +4716,15 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   });
   $("batchStudyFilter").addEventListener("change", function(){
     updateRangeInfo();
-    var all = applyBatchStudy(sortedByNum(requests));
-    $("quickInfo").textContent = requests.length
+    var all = applyBatchStudy(sortedByNum(visibleRequests()));
+    $("quickInfo").textContent = visibleRequests().length
       ? "المتوفر حالياً بفلتر الدراسة هذا: " + all.length + " طلب — من " + (all.length ? all[0].id : "—") + " إلى " + (all.length ? all[all.length-1].id : "—")
       : "";
   });
 
   window.downloadBatch = function(){
     var size = parseInt($("batchSize").value, 10);
-    var chosen = sortedByNum(requests.filter(function(r){ return selected[r.id]; })).slice(0, size);
+    var chosen = sortedByNum(visibleRequests().filter(function(r){ return selected[r.id]; })).slice(0, size);
     if(!chosen.length){ toast("حدّد طلباً واحداً على الأقل"); return; }
     downloadDocx(chosen, "دفعة-كتب-الوركاء-" + chosen.length + ".docx").then(function(){
       markPrintedRemote(chosen);
@@ -4502,6 +4775,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var name = $("eName").value.trim(), dest = $("eDest").value.trim();
     if(!name || !dest){ toast("الاسم والجهة مطلوبان — لا يمكن الحفظ بدونهما"); return; }
     if(!db){ toast(DB_ERR_MSG); return; }
+    if(isStaffRole() && req.type !== "cert"){ closeEdit(); return; }
     var deptVal = $("eDept").value;
     var studyVal = document.querySelector('input[name="estudy"]:checked').value;
     if(isMorningOnly(deptVal)) studyVal = "صباحية";
@@ -4513,10 +4787,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       dept: deptVal,
       department: deptVal,
       gender: (function(){ var s = document.querySelector('input[name="egender"]:checked'); return s ? s.value : req.gender; })(),
-      type: (function(){ var s = document.querySelector('input[name="etype"]:checked'); return s ? s.value : req.type; })(),
+      type: isStaffRole() ? "cert" : (function(){ var s = document.querySelector('input[name="etype"]:checked'); return s ? s.value : req.type; })(),
       study: studyVal,
       stage: estageSel ? estageSel.value : req.stage
     };
+    if(updates.type === "cert"){ updates.outgoing = ""; updates.outgoingDate = ""; }
     db.collection("requests").doc(id).update(updates).then(function(){
       closeEdit();
       toast("تم حفظ تعديل الطلب " + id + " بنجاح");
