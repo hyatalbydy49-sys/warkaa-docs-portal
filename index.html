@@ -1057,6 +1057,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             </div>
           </div>
         </div>
+        <div id="trackEditZone" style="margin-top:16px"></div>
         <div class="track-msg" id="trackMsg" role="status"></div>
       </div>
     </section>
@@ -1223,7 +1224,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       <div class="side-foot">
         <div class="side-user">
           <span class="avatar">ح</span>
-          <span><b id="sideUserName" style="color:#fff;display:block;line-height:1.4">م.م. حسن يوسف هاشم</b><span id="sideUserRole" style="color:#8fa9c4;font-size:12px">مدير شعبة الشؤون والتسجيل</span></span>
+          <span><b id="sideUserName" style="color:#fff;display:block;line-height:1.4">م.م. حسن يوسف هاشم</b><span id="sideUserRole" style="color:#8fa9c4;font-size:12px">مدير قسم الشؤون والتسجيل</span></span>
         </div>
         <button class="logout-btn" onclick="doLogout()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
@@ -1497,6 +1498,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             <textarea id="setSchools" rows="6"></textarea>
             <p class="field-note">اسم مدرسة واحد في كل سطر — تظهر للطالب كاقتراحات عند كتابة اسم المدرسة في الاستمارة حتى لا يخطئ إملائياً. اضغط الزر لتجميع الأسماء من الطلبات السابقة ثم صحّحها هنا واحفظ.</p>
             <button type="button" class="btn btn-ghost" onclick="collectSchools()">اجمع أسماء المدارس من الطلبات السابقة</button>
+          </div>
+          <div class="field full">
+            <label for="setStaffDocAccess">منح الموظفين نسخة ثانوية لطلبات الوثيقة</label>
+            <label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer">
+              <input type="checkbox" id="setStaffDocAccess" style="width:20px;height:20px" />
+              <span>الموظفون يشوفون طلبات الوثيقة أيضاً (عرض وبحث وطباعة فقط — بلا حذف ولا تحويل نوع ولا إعدادات ولا قوالب)</span>
+            </label>
+            <p class="field-note">افتراضياً مطفي: حساب الموظفين يلقى طلبات التأييد فقط. فعّله فقط إذا تريد تنطي نسخة ثانوية للموظفين اللي وياك لطلب الوثيقة، واحفظ الإعدادات.</p>
           </div>
           <div class="field full">
             <label>صورة مبنى الكلية (قسم «عن الكلية»)</label>
@@ -1815,7 +1824,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     return r;
   }
   var SIGNER = "م.م. حسن يوسف هاشم";
-  var SIGNER_ROLE = "مدير شعبة الشؤون والتسجيل";
+  var SIGNER_ROLE = "مدير قسم الشؤون والتسجيل";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function $(id){ return document.getElementById(id); }
@@ -1891,7 +1900,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       date: d.date || "",
       status: d.status || "new",
       outgoing: d.outgoing || "",
-      outgoingDate: d.outgoingDate || ""
+      outgoingDate: d.outgoingDate || "",
+      editRequested: d.editRequested === true,
+      editApproved: d.editApproved === true
     };
     fixDeptName(r);
     r.department = r.dept;
@@ -1902,8 +1913,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
      التأييدات فقط. يُحدَّد من بريد تسجيل الدخول نفسه. */
   var currentRole = "";
   function isStaffRole(){ return currentRole === "staff"; }
+  /* نسخة ثانوية لطلبات الوثيقة يمنحها المدير للموظفين من الإعدادات —
+     افتراضياً مطفية والموظف تأييدات فقط (تعليمات علي 2026-12-13) */
+  function staffDocAccess(){ return !!(siteSettings && siteSettings.staffDocAccess === true); }
+  function staffSeesDocs(){ return isStaffRole() && staffDocAccess(); }
   function visibleRequests(){
-    return isStaffRole() ? requests.filter(function(r){ return r.type === "cert"; }) : requests;
+    return (isStaffRole() && !staffDocAccess()) ? requests.filter(function(r){ return r.type === "cert"; }) : requests;
   }
   var feedRequests = [];
   var feedSeen = {};
@@ -1926,16 +1941,17 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     /* لوحة الإدارة فقط: لا تُفتح مستمعات الطلبات إلا بعد تسجيل الدخول.
        علي يرى كل الطلبات، والموظف يستعلم عن التأييدات فقط من الأساس
        (where type=cert) فلا تصل الوثائق إلى متصفحه أصلاً. */
-    if(requestsSubscribed && subscribedRole === currentRole) return;
+    var subKey = currentRole + (staffDocAccess() ? ":docs" : ":cert");
+    if(requestsSubscribed && subscribedRole === subKey) return;
     requestUnsubs.forEach(function(u){ try{ u(); }catch(e){} });
     requestUnsubs = [];
     requestsSubscribed = true;
-    subscribedRole = currentRole;
+    subscribedRole = subKey;
     requests = []; feedRequests = []; feedSeen = {}; selected = {};
     var list = $("adminFeedList");
     if(list) list.innerHTML = '<li class="feed-item"><span class="fm" style="font-size:14px">جارٍ تحميل أحدث الطلبات…</span></li>';
     if(!db){ handleDbError(); return; }
-    if(isStaffRole()){
+    if(isStaffRole() && !staffDocAccess()){
       requestUnsubs.push(db.collection("requests").where("type", "==", "cert").onSnapshot(function(snap){
         requests = snap.docs.map(docToReq).sort(function(a,b){ return reqNum(b) - reqNum(a); });
         feedRequests = requests.slice(0, 8);
@@ -1971,6 +1987,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     phones: ["07773580800", "07874808007", "07758888881", "07858888881"],
     officeHours: "من 8:30 صباحاً حتى 6:00 مساءً",
     regHours: "من 7:30 صباحاً حتى 8:00 مساءً",
+    staffDocAccess: false,
     instagramUrl: "https://www.instagram.com/warka.uni",
     websiteUrl: "https://warkauni.edu.iq",
     buildingImage: ""
@@ -2107,6 +2124,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     set("setSchools", (s.schools || []).join("\n"));
     set("setOfficeHours", s.officeHours);
     set("setRegHours", s.regHours);
+    var sda = $("setStaffDocAccess"); if(sda) sda.checked = s.staffDocAccess === true;
     set("setInstagram", s.instagramUrl);
     set("setWebsite", s.websiteUrl);
     pendingPhoto = null;
@@ -2129,6 +2147,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       }
       if(!settingsFormDirty) fillSettingsForm();
       else settingsAlertShow("");
+      /* منح/سحب نسخة الوثائق للموظفين ينعكس فوراً على نافذة الموظف */
+      if(isStaffRole()){ applyRoleUI(); subscribeRequests(); if(!$("viewAdmin").classList.contains("hidden")) renderDashboard(false); }
     }).catch(function(err){
       /* صلاحيات أو اتصال: نبقى على الافتراضي ولا نكسر أي شيء */
       settingsDbFailed = true;
@@ -2200,6 +2220,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         });
         return out;
       })(),
+      staffDocAccess: !!($("setStaffDocAccess") && $("setStaffDocAccess").checked),
       officeHours: val("setOfficeHours"),
       regHours: val("setRegHours"),
       instagramUrl: val("setInstagram"),
@@ -2280,7 +2301,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     });
   };
 
-  ["setCollegeName", "setAboutText", "setAddress", "setPhones", "setSchools", "setOfficeHours", "setRegHours", "setInstagram", "setWebsite"].forEach(function(id){
+  ["setCollegeName", "setAboutText", "setAddress", "setPhones", "setSchools", "setOfficeHours", "setRegHours", "setInstagram", "setWebsite", "setStaffDocAccess"].forEach(function(id){
     var el = $(id);
     if(el) el.addEventListener("input", function(){ settingsFormDirty = true; settingsAlertShow(""); });
   });
@@ -2904,7 +2925,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       text = text.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
       text = text.replace(/\s+/g, " ").trim();
       if(!text) continue;
-      if(/حسن يوسف|محمود سالم|عميد الكلية|وتفضلوا|نسخة منه|للحفظ|مدير التسجيل|مدير شعبة/.test(text)) continue;
+      if(/حسن يوسف|محمود سالم|عميد الكلية|وتفضلوا|نسخة منه|للحفظ|مدير التسجيل|مدير شعبة|مدير قسم/.test(text)) continue;
       if(/^[\/ 0-9]+$/.test(text)) continue;
       paras.push(text);
     }
@@ -2940,8 +2961,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var isCert = r.type === "cert" || tplKind(tpl) === "cert";
     var sign =
       '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>' +
-      '<div class="sign"><div class="name">' + (isCert ? "أ.د محمود سالم ثامر" : SIGNER) + '</div>' +
-      '<div class="role">' + (isCert ? "عميد الكلية" : SIGNER_ROLE) + '</div>' +
+      '<div class="sign"><div class="name">' + SIGNER + '</div>' +
+      '<div class="role">' + SIGNER_ROLE + '</div>' +
       '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     var studentWord = r.gender === "female" ? "الطالبة" : (r.gender === "male" ? "الطالب" : "الطالب/ة");
     return officialHead(isCert ? "" : (r.outgoing || ""), isCert ? "" : outgoingDateText(r.outgoingDate), isCert) + body + sign + copiesBlock(studentWord) + officialFoot();
@@ -3351,11 +3372,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       /* كلمة الدراسة في الكتاب الموحد «الصباحية/المسائية» للجميع كما في صياغة حسن */
       var studyWord = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
       /* الوثيقة تصميم واحد للجنسين بصياغة الأستاذ حسن الجديدة (upload-8، 2026-11-07):
-         توقيع «م.م حسن يوسف هاشم» / «مدير التسجيل وشؤون الطلبة» للجنسين */
+         توقيع «م.م. حسن يوسف هاشم» / «مدير قسم الشؤون والتسجيل» للجنسين */
       var docSign =
         '<p class="respect">وتفضلوا بقبول وافر الاحترام.</p>' +
-        '<div class="sign"><div class="name">م.م حسن يوسف هاشم</div>' +
-        '<div class="role">مدير التسجيل وشؤون الطلبة</div>' +
+        '<div class="sign"><div class="name">' + SIGNER + '</div>' +
+        '<div class="role">' + SIGNER_ROLE + '</div>' +
         '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
       var body =
         '<p class="to-line">الى/ ' + fill(r.dest, "اسم المدرسة / الإعدادية", "dest") + '</p>' +
@@ -3368,12 +3389,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     }
     var bodyC;
     /* قالب التأييد الجديد (علي 2026-12-13): الملصقة صورتها أعلاه،
-       توقيع عميد الكلية، وبلا عدد/تاريخ صادر نهائياً */
+       توقيع م.م. حسن يوسف هاشم مدير قسم الشؤون والتسجيل، وبلا عدد/تاريخ صادر نهائياً */
     var studyWordC = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
     var certSign =
       '<p class="respect">وتفضلوا بقبول وافر الاحترام.</p>' +
-      '<div class="sign"><div class="name">أ.د محمود سالم ثامر</div>' +
-      '<div class="role">عميد الكلية</div>' +
+      '<div class="sign"><div class="name">' + SIGNER + '</div>' +
+      '<div class="role">' + SIGNER_ROLE + '</div>' +
       '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     if(female){
       bodyC = '<p class="body-text">نؤيد لكم بأن الطالبة ( ' + fill(r.name, "الاسم الكامل", "name") + ' ) الملصقة صورتها أعلاه هي احدى طلبة كليتنا في قسم ( ' +
@@ -3552,6 +3573,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var values = {};
     for(var k in raw) values[k] = xmlEsc(raw[k]);
     out = fillMergeFields(out, values);
+    out = normalizeSignerXml(out);
     if(r && r.type === "cert") out = applyNewCertTemplateXml(out, gender);
     return out;
   }
@@ -3583,15 +3605,26 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     return { pre: xml.slice(0, openEnd + 1), content: inner, sectPr: sectPr, post: xml.slice(closeIdx) };
   }
   var DOCX_PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  /* توقيع كل الكتب واحد (علي 2026-12-13): م.م. حسن يوسف هاشم /
+     مدير قسم الشؤون والتسجيل — بلا اسم عميد في أي كتاب مولد مهما كان
+     القالب الأصلي. النصوص المتصلة فقط. */
+  function normalizeSignerXml(xml){
+    var out = String(xml || "");
+    out = repAll(out, "أ.د محمود سالم ثامر", SIGNER);
+    out = repAll(out, "أ.د. محمود سالم ثامر", SIGNER);
+    out = repAll(out, "محمود سالم ثامر", SIGNER);
+    out = repAll(out, "عميد الكلية", SIGNER_ROLE);
+    out = repAll(out, "م.م حسن يوسف هاشم", SIGNER);
+    out = repAll(out, "مدير شعبة الشؤون والتسجيل", SIGNER_ROLE);
+    out = repAll(out, "مدير التسجيل وشؤون الطلبة", SIGNER_ROLE);
+    out = repAll(out, "مدير قسم التسجيل وشؤون الطلبة", SIGNER_ROLE);
+    return out;
+  }
   /* تحويل متن قالب التأييد القديم إلى القالب الجديد عند التنزيل:
-     صورة ملصقة + توقيع عميد الكلية. النصوص المتصلة فقط — إن كان القالب
+     صورة ملصقة. النصوص المتصلة فقط — إن كان القالب
      المرفوع هو الجديد أصلاً لا يتغير شيء. */
   function applyNewCertTemplateXml(xml, gender){
     var out = String(xml || "");
-    out = repAll(out, "م.م. حسن يوسف هاشم", "أ.د محمود سالم ثامر");
-    out = repAll(out, "م.م حسن يوسف هاشم", "أ.د محمود سالم ثامر");
-    out = repAll(out, "مدير شعبة الشؤون والتسجيل", "عميد الكلية");
-    out = repAll(out, "مدير التسجيل وشؤون الطلبة", "عميد الكلية");
     if(gender === "female"){
       out = repAll(out, ") هي احدى طلبة", ") الملصقة صورتها أعلاه هي احدى طلبة");
       out = repAll(out, ") هي احد طلبة", ") الملصقة صورتها أعلاه هي احدى طلبة");
@@ -3843,16 +3876,23 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
      موقع الطلبة وإحصائية الوثائق، وقفل فلتر النوع على التأييدات. */
   function applyRoleUI(){
     var staff = isStaffRole();
-    ["navTemplates","navSettings","navPreview","templatesZone","settingsZone","statDocsCard"].forEach(function(id){
+    var docs = staffSeesDocs();
+    ["navTemplates","navSettings","navPreview","templatesZone","settingsZone"].forEach(function(id){
       var el = $(id); if(el) el.classList.toggle("hidden", staff);
     });
+    var sdc = $("statDocsCard");
+    if(sdc) sdc.classList.toggle("hidden", staff && !docs);
     var ft = $("filterType");
-    if(ft){ if(staff) ft.value = "cert"; ft.disabled = staff; ft.classList.toggle("hidden", staff); }
+    if(ft){
+      if(staff && !docs) ft.value = "cert";
+      ft.disabled = staff && !docs;
+      ft.classList.toggle("hidden", staff && !docs);
+    }
     var title = $("adminTitle");
-    if(title) title.textContent = staff ? "نافذة التأييدات" : "لوحة المعلومات";
+    if(title) title.textContent = staff ? (docs ? "نافذة الموظفين" : "نافذة التأييدات") : "لوحة المعلومات";
     var un = $("sideUserName"), ur = $("sideUserRole");
     if(un) un.textContent = staff ? "موظف التأييدات" : "م.م. حسن يوسف هاشم";
-    if(ur) ur.textContent = staff ? "تأييدات فقط" : "مدير شعبة الشؤون والتسجيل";
+    if(ur) ur.textContent = staff ? (docs ? "تأييدات + نسخة وثائق" : "تأييدات فقط") : "مدير قسم الشؤون والتسجيل";
   }
   function loginFail(){
     $("loginErr").classList.add("show");
@@ -4419,12 +4459,85 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         }
       });
     });
+    renderTrackEdit(found);
     msg.classList.add("ok");
     msg.textContent = printed
       ? "كتابك جاهز — راجع شعبة الشؤون والتسجيل لاستلامه مع هويتك الجامعية، من الأحد إلى الخميس (8 صباحاً – 2 ظهراً)."
       : "طلبك قيد المعالجة الآن في شعبة الشؤون والتسجيل — يُنجز الكتاب عادة خلال يومي دوام. أعد الاستعلام لاحقاً لمعرفة جهوزيته.";
   };
   $("trackInput").addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); doTrack(); } });
+
+  /* تعديل الطالب (علي 2026-12-13): إذا كاتب غلط يراجع الشؤون ويطلب
+     تعديل من هنا، والمدير يوافق من حسابه يلا يقدر الطالب يعدل.
+     قبل الموافقة لا تعديل نهائياً. */
+  var TRACK_DEPTS = ["طب الأسنان","الصيدلة","تقنيات المختبرات الطبية","تقنيات التخدير","هندسة النفط","علوم التحليلات المرضية","تقنيات الهندسة الكهربائية","علوم الفيزياء الطبية","اقتصاديات نفط وغاز","تربية كيمياء","تربية انجليزي","تقنيات التصميم الداخلي"];
+  function trackSel(id, label, options, current){
+    return '<div class="field"><label for="' + id + '">' + label + '</label><select id="' + id + '">' +
+      options.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (o[0] === current ? " selected" : "") + '>' + esc(o[1]) + '</option>'; }).join("") +
+      '</select></div>';
+  }
+  function renderTrackEdit(found){
+    var zone = $("trackEditZone");
+    if(!zone) return;
+    if(found.editApproved){
+      zone.innerHTML =
+        '<div class="card" style="margin:0"><h3>تعديل بياناتك — وافق المدير</h3>' +
+        '<p class="csub">صحّح الغلط واحفظ. اكتب بالعربي وبدون غلط. بعد الحفظ يرجع طلبك للمعالجة بالبيانات الجديدة.</p>' +
+        '<div class="form-grid">' +
+        '<div class="field full"><label for="teName">الاسم الكامل</label><input type="text" id="teName" maxlength="100" value="' + esc(found.name) + '" /></div>' +
+        '<div class="field full"><label for="teDest">' + (found.type === "cert" ? "الجهة الموجه لها التأييد" : "اسم المدرسة / الإعدادية") + '</label><input type="text" id="teDest" maxlength="200" value="' + esc(found.dest) + '" /></div>' +
+        trackSel("teDept", "القسم", TRACK_DEPTS.map(function(d){ return [d, d]; }), found.dept) +
+        trackSel("teStage", "المرحلة", [["الأولى","الأولى"],["الثانية","الثانية"],["الثالثة","الثالثة"],["الرابعة","الرابعة"]], found.stage) +
+        trackSel("teStudy", "الدراسة", [["صباحية","صباحية"],["مسائية","مسائية"]], found.study) +
+        trackSel("teGender", "الجنس", [["male","طالب"],["female","طالبة"]], found.gender) +
+        '</div><div class="settings-actions"><button type="button" class="btn btn-gold" onclick="saveStudentEdit(\'' + esc(found.id) + '\')">حفظ التعديل</button></div></div>';
+    } else if(found.editRequested){
+      zone.innerHTML = '<p class="track-msg ok" style="display:block">وصل طلب التعديل إلى الشؤون — بانتظار موافقة المدير. بعد الموافقة ارجع استعلم برقم طلبك هنا وعدّل بنفسك.</p>';
+    } else {
+      zone.innerHTML =
+        '<p style="font-size:14.5px;font-weight:700">كاتب غلط ببياناتك؟ راجع الشؤون واطلب تعديل — التعديل ما يصير إلا بعد موافقة المدير.</p>' +
+        '<button type="button" class="btn btn-ghost" onclick="requestStudentEdit(\'' + esc(found.id) + '\')">طلب تعديل</button>';
+    }
+  }
+  window.requestStudentEdit = function(id){
+    if(!db){ toast(DB_ERR_MSG); return; }
+    db.collection("requests").doc(id).update({ editRequested: true }).then(function(){
+      var zone = $("trackEditZone");
+      if(zone) zone.innerHTML = '<p class="track-msg ok" style="display:block">وصل طلب التعديل إلى الشؤون — بانتظار موافقة المدير. بعد الموافقة ارجع استعلم برقم طلبك هنا وعدّل بنفسك.</p>';
+      toast("وصل طلب التعديل — بانتظار موافقة المدير");
+    }).catch(function(){ toast(DB_ERR_MSG); });
+  };
+  window.saveStudentEdit = function(id){
+    if(!db){ toast(DB_ERR_MSG); return; }
+    var name = $("teName").value.trim(), dest = $("teDest").value.trim();
+    if(!name || !dest){ toast("الاسم والجهة مطلوبان — لا يمكن الحفظ بدونهما"); return; }
+    var deptVal = $("teDept").value;
+    var studyVal = $("teStudy").value;
+    if(isMorningOnly(deptVal)) studyVal = "صباحية";
+    var updates = {
+      name: name, dest: dest, dept: deptVal, department: deptVal,
+      stage: $("teStage").value, study: studyVal, gender: $("teGender").value,
+      editRequested: false, editApproved: false
+    };
+    /* وثيقة: سجّل مفتاح الاسم المصحح حتى يبقى منع وثيقة ثانية شاملاً */
+    db.collection("requests").doc(id).get().then(function(snap){
+      var cur = snap.exists ? (snap.data() || {}) : {};
+      if(cur.editApproved !== true) throw new Error("not-approved");
+      var keyStep = Promise.resolve();
+      if(cur.type === "doc"){
+        keyStep = identityKey(name, deptVal).then(function(key){
+          return db.collection("docKeys").doc(key).set({ dept: deptVal, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){});
+        }).catch(function(){});
+      }
+      return keyStep.then(function(){ return db.collection("requests").doc(id).update(updates); });
+    }).then(function(){
+      var zone = $("trackEditZone");
+      if(zone) zone.innerHTML = '<p class="track-msg ok" style="display:block">تم حفظ تعديلك بنجاح — طلبك رجع للمعالجة بالبيانات الجديدة.</p>';
+      toast("تم حفظ التعديل بنجاح");
+    }).catch(function(err){
+      toast(err && err.message === "not-approved" ? "التعديل يحتاج موافقة المدير أولاً — راجع الشؤون" : DB_ERR_MSG);
+    });
+  };
 
   /* ---------- FAQ ---------- */
   window.toggleFaq = function(btn){
@@ -4462,7 +4575,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     }
     var isFirst = Object.keys(feedSeen).length === 0;
     list.innerHTML = "";
-    feedRequests.filter(function(r){ return !isStaffRole() || r.type === "cert"; }).forEach(function(r){
+    feedRequests.filter(function(r){ return !isStaffRole() || staffDocAccess() || r.type === "cert"; }).forEach(function(r){
       var isNew = !feedSeen[r.id] && !isFirst;
       var li = document.createElement("li");
       li.className = "feed-item" + (isNew ? " enter" : "");
@@ -4516,16 +4629,19 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         return '<tr' + (idx === 0 ? "" : "") + '>' +
           '<td class="check-cell"><input type="checkbox" data-act="check" data-id="' + esc(r.id) + '" ' + checked + ' aria-label="تحديد الطلب"></td>' +
           '<td class="id-cell"><span class="id-badge">' + esc(r.id) + '</span></td>' +
-          '<td class="name-cell">' + esc(r.name) + '<span class="sub-cell">إلى: ' + esc(r.dest) + '</span></td>' +
+          '<td class="name-cell">' + esc(r.name) + '<span class="sub-cell">إلى: ' + esc(r.dest) + '</span>' +
+            (r.editRequested && !r.editApproved ? '<span class="sub-cell" style="color:#b3261e;font-weight:800">طلب تعديل من الطالب — بانتظار موافقة المدير</span>' : '') +
+            (r.editApproved ? '<span class="sub-cell" style="color:#1e7d32;font-weight:800">التعديل موافق عليه — الطالب يقدر يعدل من التتبع</span>' : '') + '</td>' +
           '<td>' + (r.gender === "female" ? "طالبة" : (r.gender === "male" ? "طالب" : "—")) + '</td>' +
           '<td><span class="pill ' + (r.type === "doc" ? "doc" : "cert") + '">' + (r.type === "doc" ? "وثيقة" : "تأييد") + '</span></td>' +
           '<td>' + esc(r.dept) + '<span class="sub-cell">' + (r.stage ? 'المرحلة ' + esc(r.stage) + ' · ' : '') + esc(r.study) + '</span></td>' +
           '<td style="white-space:nowrap">' + fmtDate(r.date) + '</td>' +
           '<td><button class="status-btn ' + (r.status === "printed" ? "status-done" : "status-new") + '" data-act="status" data-id="' + esc(r.id) + '" title="اضغط لتبديل الحالة">' + (r.status === "printed" ? "تمت الطباعة" : "جديد") + '</button></td>' +
           '<td><div class="row-actions">' +
-            '<button class="icon-btn" data-act="edit" data-id="' + esc(r.id) + '">تعديل</button>' +
+            (!isStaffRole() && r.editRequested && !r.editApproved ? '<button class="icon-btn" data-act="approveEdit" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">موافقة على التعديل</button>' : '') +
+            (!(isStaffRole() && r.type !== "cert") ? '<button class="icon-btn" data-act="edit" data-id="' + esc(r.id) + '">تعديل</button>' : '') +
             '<button class="icon-btn" data-act="print" data-id="' + esc(r.id) + '">طباعة</button>' +
-            '<button class="icon-btn del" data-act="del" data-id="' + esc(r.id) + '">حذف</button>' +
+            (!isStaffRole() || r.type === "cert" ? '<button class="icon-btn del" data-act="del" data-id="' + esc(r.id) + '">حذف</button>' : '') +
           '</div></td></tr>';
       }).join("");
     }
@@ -4603,7 +4719,13 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       db.collection("requests").doc(id).update({ status: newStatus }).then(function(){
         toast("طلب " + id + ": الحالة الآن «" + (newStatus === "printed" ? "تمت الطباعة" : "جديد") + "»");
       }).catch(function(){ toast(DB_ERR_MSG); });
+    } else if(act === "approveEdit"){
+      if(isStaffRole() || !db){ toast("الموافقة على التعديل خاصة بالمدير فقط"); return; }
+      db.collection("requests").doc(id).update({ editApproved: true }).then(function(){
+        toast("وافقت على تعديل طلب " + id + " — الطالب يقدر يعدل الآن من صفحة التتبع برقمه");
+      }).catch(function(){ toast(DB_ERR_MSG); });
     } else if(act === "del"){
+      if(isStaffRole() && req.type !== "cert"){ toast("حذف الوثائق خاص بالمدير فقط"); return; }
       openDelete(req);
     } else if(act === "print"){
       downloadDocx([req], "كتاب-" + req.id + ".docx").then(function(){
@@ -4823,6 +4945,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   window.closeDelete = function(){ deletingId = null; $("delModal").classList.remove("show"); };
   window.confirmDelete = function(){
+    var delReq = deletingId ? findReq(deletingId) : null;
+    if(isStaffRole() && delReq && delReq.type !== "cert"){ closeDelete(); toast("حذف الوثائق خاص بالمدير فقط"); return; }
     var id = deletingId;
     if(!id){ closeDelete(); return; }
     if(!db){ toast(DB_ERR_MSG); return; }
