@@ -311,6 +311,18 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   @media (prefers-color-scheme: dark){ .arabic-note{background:#2a2110;color:#f3d98b} }
   .form-guide{max-width:840px;margin:16px auto 0;background:var(--ivory);border:1px solid var(--line);border-radius:12px;padding:13px 20px;font-size:14px;font-weight:700;color:var(--navy);text-align:center;line-height:1.95}
   @media (prefers-color-scheme: dark){ .form-guide{background:#0f1c29;color:#dbe7f2} }
+  .school-results{border:1.5px solid var(--line);border-radius:12px;margin-top:8px;max-height:264px;overflow:auto;background:#fff}
+  .school-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid #eef2f7;padding:10px 12px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+  .school-opt:last-child{border-bottom:0}
+  .school-opt:hover,.school-opt.active{background:#eef4fb}
+  .school-badge{margin-inline-start:auto;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;background:#e8eef7;color:var(--navy);white-space:nowrap}
+  .school-badge.priv{background:#fdf0d8;color:#8a5a00}
+  .school-badge.voc{background:#e6f4ea;color:#146c2e}
+  .school-empty{padding:12px;font-weight:700;color:var(--muted);font-size:13px;line-height:1.8}
+  .school-outside{display:flex;align-items:center;gap:9px;margin-top:10px;font-weight:800;color:var(--navy);cursor:pointer}
+  .school-outside input{width:19px;height:19px;accent-color:var(--navy)}
+  .outside-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  @media(max-width:640px){.outside-grid{grid-template-columns:1fr}}
   .field-note{font-size:12.5px;color:var(--muted);font-weight:600;margin:7px 0 0;line-height:1.8}
   .wstep .summary-box{margin-top:20px}
   .step-error.show{display:block;animation:heroUp .3s both}
@@ -953,6 +965,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
                       <label for="fDest" id="destLabel">اسم المدرسة كاملاً <span class="req">*</span></label>
                       <input type="text" id="fDest" placeholder="أدخل إجابتك" maxlength="200" list="schoolsList" autocomplete="off" />
                       <datalist id="schoolsList"></datalist>
+                      <div id="schoolPicker" class="hidden">
+                        <div class="school-results hidden" id="schoolResults" role="listbox" aria-label="نتائج بحث المدارس"></div>
+                        <label class="school-outside" for="schoolOutside"><input type="checkbox" id="schoolOutside" /> مدرستي خارج محافظة البصرة</label>
+                        <div class="outside-grid hidden" id="outsideFields">
+                          <div class="field"><label for="outsideSchool">اسم المدرسة <span class="req">*</span></label><input type="text" id="outsideSchool" maxlength="150" autocomplete="off" placeholder="اسم مدرستك كاملاً" /></div>
+                          <div class="field"><label for="outsideGov">المحافظة <span class="req">*</span></label><input type="text" id="outsideGov" maxlength="60" autocomplete="off" placeholder="مثال: بغداد" /></div>
+                        </div>
+                      </div>
                       <p class="field-note" id="destNote">ابدأ بكتابة الاسم واختر من الاقتراحات إن ظهرت حتى لا تخطئ إملائياً — اتركه فارغاً إذا كان طلبك تأييد</p>
                     </div>
                     <div id="dynFields" class="dyn-fields"></div>
@@ -2079,6 +2099,127 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   /* اقتراحات أسماء المدارس: قائمة محفوظة بالإعدادات تظهر للطالب عند
      الكتابة في حقل اسم المدرسة حتى لا يخطئ إملائياً — النص الحر يبقى
      مسموحاً إن لم تكن مدرسته في القائمة */
+
+  /* قائمة علي الرسمية لمدارس وإعداديات وثانويات البصرة (472 اسماً) —
+     بحث واختيار فقط لطلب الوثيقة، والاسم المختار يحفظ حرفياً كما هنا */
+  var BASRA_SCHOOLS = [{"name":"إعدادية الشيخ الصدوق","section":"gov-prep"},{"name":"إعدادية المتنبي","section":"gov-prep"},{"name":"إعدادية الجمهورية","section":"gov-prep"},{"name":"إعدادية الطلائع","section":"gov-prep"},{"name":"إعدادية الرسالة","section":"gov-prep"},{"name":"إعدادية الأجيال","section":"gov-prep"},{"name":"إعدادية الشهداء","section":"gov-prep"},{"name":"إعدادية السبطين","section":"gov-prep"},{"name":"إعدادية الأكرمين","section":"gov-prep"},{"name":"إعدادية الشهيد مطلك حنون","section":"gov-prep"},{"name":"إعدادية الهارثة","section":"gov-prep"},{"name":"إعدادية الروان","section":"gov-prep"},{"name":"إعدادية الإمام الحسين","section":"gov-prep"},{"name":"إعدادية أنوار الحجة","section":"gov-prep"},{"name":"إعدادية القرنة","section":"gov-prep"},{"name":"إعدادية الفرزدق","section":"gov-prep"},{"name":"إعدادية علي بن أبي طالب","section":"gov-prep"},{"name":"إعدادية الصادق","section":"gov-prep"},{"name":"إعدادية اليرموك","section":"gov-prep"},{"name":"إعدادية شط العرب","section":"gov-prep"},{"name":"إعدادية إبراهيم الخليل","section":"gov-prep"},{"name":"إعدادية ذو النورين","section":"gov-prep"},{"name":"إعدادية أم قصر","section":"gov-prep"},{"name":"إعدادية أبي الخصيب","section":"gov-prep"},{"name":"إعدادية الإعلام","section":"gov-prep"},{"name":"إعدادية أحمد الوائلي","section":"gov-prep"},{"name":"إعدادية العباس","section":"gov-prep"},{"name":"إعدادية الشريف الرضي","section":"gov-prep"},{"name":"إعدادية التضحية","section":"gov-prep"},{"name":"إعدادية الحمد","section":"gov-prep"},{"name":"إعدادية جيكور","section":"gov-prep"},{"name":"إعدادية غانم سوادي","section":"gov-prep"},{"name":"إعدادية الأعراف","section":"gov-prep"},{"name":"إعدادية الأزكياء","section":"gov-prep"},{"name":"إعدادية الأصفياء","section":"gov-prep"},{"name":"إعدادية فتى الإسلام","section":"gov-prep"},{"name":"إعدادية الحشد المقدس","section":"gov-prep"},{"name":"إعدادية شهداء حشد الهارثة","section":"gov-prep"},{"name":"إعدادية الجيل القادم","section":"gov-prep"},{"name":"إعدادية الرماح العوالي","section":"gov-prep"},{"name":"إعدادية سفوح المجد","section":"gov-prep"},{"name":"إعدادية الاتقان","section":"gov-prep"},{"name":"إعدادية الثغر","section":"gov-prep"},{"name":"إعدادية الفكر المنير","section":"gov-prep"},{"name":"إعدادية الشيخ الوائلي","section":"gov-prep"},{"name":"إعدادية الشهيد حيدر جاسم المولى","section":"gov-prep"},{"name":"إعدادية الشهيد علي جميل الحلفي","section":"gov-prep"},{"name":"إعدادية الأيهم","section":"gov-prep"},{"name":"إعدادية المركزية للبنين","section":"gov-prep"},{"name":"إعدادية الكفاح للبنين","section":"gov-prep"},{"name":"إعدادية البصرة للبنين","section":"gov-prep"},{"name":"إعدادية الأصمعي للبنين","section":"gov-prep"},{"name":"إعدادية المعقل للبنين","section":"gov-prep"},{"name":"إعدادية الرسول للبنين","section":"gov-prep"},{"name":"إعدادية الهدى","section":"gov-prep"},{"name":"إعدادية أكثم بن صيفي","section":"gov-prep"},{"name":"إعدادية كربلاء المقدسة","section":"gov-prep"},{"name":"إعدادية اليمامة","section":"gov-prep"},{"name":"إعدادية زينب بنت علي","section":"gov-prep"},{"name":"إعدادية المعقل","section":"gov-prep"},{"name":"إعدادية الأندلس","section":"gov-prep"},{"name":"إعدادية الأبلة","section":"gov-prep"},{"name":"إعدادية الفواطم","section":"gov-prep"},{"name":"إعدادية المعالي","section":"gov-prep"},{"name":"إعدادية سبأ","section":"gov-prep"},{"name":"إعدادية المعرفة","section":"gov-prep"},{"name":"إعدادية التراث العربي","section":"gov-prep"},{"name":"إعدادية الحضارة العربية","section":"gov-prep"},{"name":"إعدادية الميقات","section":"gov-prep"},{"name":"إعدادية غزة","section":"gov-prep"},{"name":"إعدادية الشنقيطي","section":"gov-prep"},{"name":"إعدادية ليلى الأخيلية","section":"gov-prep"},{"name":"إعدادية الفضيلة","section":"gov-prep"},{"name":"إعدادية المرفأ","section":"gov-prep"},{"name":"إعدادية مطلع الفجر","section":"gov-prep"},{"name":"إعدادية حيفا","section":"gov-prep"},{"name":"إعدادية صنعاء","section":"gov-prep"},{"name":"إعدادية الشهيد عبد المجيد الماجدي","section":"gov-prep"},{"name":"إعدادية البيان","section":"gov-prep"},{"name":"إعدادية رياحين الجزيرة","section":"gov-prep"},{"name":"إعدادية الفاو","section":"gov-prep"},{"name":"إعدادية الخنساء","section":"gov-prep"},{"name":"إعدادية العباسية","section":"gov-prep"},{"name":"إعدادية مكة المكرمة","section":"gov-prep"},{"name":"إعدادية العروبة","section":"gov-prep"},{"name":"إعدادية الأريج","section":"gov-prep"},{"name":"إعدادية الخالصة","section":"gov-prep"},{"name":"إعدادية الوثبة","section":"gov-prep"},{"name":"إعدادية البتول","section":"gov-prep"},{"name":"إعدادية دجلة","section":"gov-prep"},{"name":"إعدادية العهد الزاهر","section":"gov-prep"},{"name":"إعدادية بنت الهدى","section":"gov-prep"},{"name":"إعدادية الابتسامة","section":"gov-prep"},{"name":"إعدادية نازك الملائكة","section":"gov-prep"},{"name":"إعدادية البسمة","section":"gov-prep"},{"name":"إعدادية الزينبيات","section":"gov-prep"},{"name":"إعدادية السيدة نفيسة","section":"gov-prep"},{"name":"إعدادية بحار الأنوار","section":"gov-prep"},{"name":"إعدادية الأهلة","section":"gov-prep"},{"name":"إعدادية قبة الصخرة","section":"gov-prep"},{"name":"إعدادية الشهيد القائد وسام أبو قادر الوائلي","section":"gov-prep"},{"name":"إعدادية الكباسي","section":"gov-prep"},{"name":"إعدادية الثريا","section":"gov-prep"},{"name":"إعدادية إيلول","section":"gov-prep"},{"name":"إعدادية الاقتدار","section":"gov-prep"},{"name":"إعدادية الوركاء","section":"gov-prep"},{"name":"إعدادية الرباط","section":"gov-prep"},{"name":"إعدادية السديم","section":"gov-prep"},{"name":"إعدادية هبة الرافدين","section":"gov-prep"},{"name":"إعدادية الزبير","section":"gov-prep"},{"name":"إعدادية النور المرتفع","section":"gov-prep"},{"name":"إعدادية الكفاح","section":"gov-prep"},{"name":"إعدادية الانتصار المهنية","section":"gov-prep"},{"name":"ثانوية البصرة للمتميزين","section":"gov-prep"},{"name":"ثانوية الجاحظ","section":"gov-prep"},{"name":"ثانوية الحزام الأخضر","section":"gov-prep"},{"name":"ثانوية المفاخر","section":"gov-prep"},{"name":"ثانوية الخالدين","section":"gov-prep"},{"name":"ثانوية الدير","section":"gov-prep"},{"name":"ثانوية القدوة","section":"gov-prep"},{"name":"ثانوية الرميلة","section":"gov-prep"},{"name":"ثانوية براثا","section":"gov-prep"},{"name":"ثانوية الشهيد جاسم أبو المكارم","section":"gov-prep"},{"name":"ثانوية الشهيد سالم حالوب","section":"gov-prep"},{"name":"ثانوية الشعب","section":"gov-prep"},{"name":"ثانوية المتنعمين","section":"gov-prep"},{"name":"ثانوية المدينة","section":"gov-prep"},{"name":"ثانوية تونس","section":"gov-prep"},{"name":"ثانوية قمر بني هاشم","section":"gov-prep"},{"name":"ثانوية مصعب بن الزبير","section":"gov-prep"},{"name":"ثانوية الأدب الرفيع","section":"gov-prep"},{"name":"ثانوية الاتحاد","section":"gov-prep"},{"name":"ثانوية الإيثار","section":"gov-prep"},{"name":"ثانوية الثوار","section":"gov-prep"},{"name":"ثانوية الروضة العباسية","section":"gov-prep"},{"name":"ثانوية اللطيف","section":"gov-prep"},{"name":"ثانوية الموانئ","section":"gov-prep"},{"name":"ثانوية النجاة","section":"gov-prep"},{"name":"ثانوية حذيفة بن اليمان","section":"gov-prep"},{"name":"ثانوية الصمود","section":"gov-prep"},{"name":"ثانوية كرم الرحمن","section":"gov-prep"},{"name":"ثانوية الكندي","section":"gov-prep"},{"name":"ثانوية أبو حمزة الثمالي","section":"gov-prep"},{"name":"ثانوية الصناديد","section":"gov-prep"},{"name":"ثانوية الأحمد","section":"gov-prep"},{"name":"ثانوية المتفوقين الأولى","section":"gov-prep"},{"name":"ثانوية الزبير للمتفوقين","section":"gov-prep"},{"name":"ثانوية شط العرب للمتفوقين","section":"gov-prep"},{"name":"ثانوية أبي الخصيب للمتفوقين","section":"gov-prep"},{"name":"ثانوية المدينة للمتفوقين","section":"gov-prep"},{"name":"ثانوية القرنة للمتفوقين","section":"gov-prep"},{"name":"ثانوية ذي الكفل","section":"gov-prep"},{"name":"ثانوية الضحى","section":"gov-prep"},{"name":"ثانوية الاستقلال","section":"gov-prep"},{"name":"ثانوية عمود الدين","section":"gov-prep"},{"name":"ثانوية صناديد الطف","section":"gov-prep"},{"name":"ثانوية البصرة للمتميزات","section":"gov-prep"},{"name":"ثانوية المسيرة المحمدية","section":"gov-prep"},{"name":"ثانوية الشهيد محمد عبد العزيز الكنعان","section":"gov-prep"},{"name":"ثانوية القمرين","section":"gov-prep"},{"name":"ثانوية أيشق البصرة","section":"gov-prep"},{"name":"ثانوية الحقول الخضراء","section":"gov-prep"},{"name":"ثانوية واحة العلم","section":"gov-prep"},{"name":"ثانوية جيل الزهراء","section":"gov-prep"},{"name":"ثانوية العين","section":"gov-prep"},{"name":"ثانوية الإيلاف للمتميزات","section":"gov-prep"},{"name":"ثانوية أم القرى","section":"gov-prep"},{"name":"ثانوية أجنادين","section":"gov-prep"},{"name":"ثانوية الارتقاء","section":"gov-prep"},{"name":"ثانوية البشرى","section":"gov-prep"},{"name":"ثانوية الكوثر","section":"gov-prep"},{"name":"ثانوية التعاون","section":"gov-prep"},{"name":"ثانوية الجامعة","section":"gov-prep"},{"name":"ثانوية الخضراء","section":"gov-prep"},{"name":"ثانوية الرجاء","section":"gov-prep"},{"name":"ثانوية الزوراء","section":"gov-prep"},{"name":"ثانوية الساجدات","section":"gov-prep"},{"name":"ثانوية السيبة","section":"gov-prep"},{"name":"ثانوية الشجرة الطيبة","section":"gov-prep"},{"name":"ثانوية الطموح","section":"gov-prep"},{"name":"ثانوية الماجدات","section":"gov-prep"},{"name":"ثانوية المبادئ","section":"gov-prep"},{"name":"ثانوية ثغر العراق","section":"gov-prep"},{"name":"ثانوية المحاسن","section":"gov-prep"},{"name":"ثانوية النور","section":"gov-prep"},{"name":"ثانوية ذات الصواري","section":"gov-prep"},{"name":"ثانوية نور الزهراء","section":"gov-prep"},{"name":"ثانوية الأمجاد","section":"gov-prep"},{"name":"ثانوية ماريا القبطية","section":"gov-prep"},{"name":"ثانوية الأنوار","section":"gov-prep"},{"name":"ثانوية البصيرة","section":"gov-prep"},{"name":"ثانوية الرياحين","section":"gov-prep"},{"name":"ثانوية الزهور","section":"gov-prep"},{"name":"ثانوية القنوت","section":"gov-prep"},{"name":"ثانوية الكرائم","section":"gov-prep"},{"name":"ثانوية الكرار","section":"gov-prep"},{"name":"ثانوية المآثر","section":"gov-prep"},{"name":"ثانوية المشرق العربي","section":"gov-prep"},{"name":"ثانوية الهاشميات","section":"gov-prep"},{"name":"ثانوية فيض الرحمن","section":"gov-prep"},{"name":"ثانوية مريم بنت عمران","section":"gov-prep"},{"name":"ثانوية وهران","section":"gov-prep"},{"name":"ثانوية الحرمين","section":"gov-prep"},{"name":"ثانوية ورثة الفردوس","section":"gov-prep"},{"name":"ثانوية الشهيد أحمد عبد القادر","section":"gov-prep"},{"name":"ثانوية الشهيد طه ياسين العامر","section":"gov-prep"},{"name":"ثانوية العزائم","section":"gov-prep"},{"name":"ثانوية جرير","section":"gov-prep"},{"name":"ثانوية تبارك","section":"gov-prep"},{"name":"ثانوية الابتكار","section":"gov-prep"},{"name":"ثانوية أم البنين","section":"gov-prep"},{"name":"ثانوية الإمام الرضا","section":"gov-prep"},{"name":"ثانوية الشهيد خير الله ماضي","section":"gov-prep"},{"name":"ثانوية رفيدة الأسلمية","section":"gov-prep"},{"name":"ثانوية فاطمة الكبرى","section":"gov-prep"},{"name":"ثانوية البرجسية","section":"gov-prep"},{"name":"ثانوية ريحانة المصطفى","section":"gov-prep"},{"name":"ثانوية الشيماء","section":"gov-prep"},{"name":"ثانوية نور الشمس","section":"gov-prep"},{"name":"ثانوية الأشعار للبنات","section":"gov-prep"},{"name":"ثانوية المتميزات للبنات","section":"gov-prep"},{"name":"ثانوية القرنة للمتفوقات","section":"gov-prep"},{"name":"ثانوية أبي الخصيب للمتفوقات","section":"gov-prep"},{"name":"ثانوية المدينة للمتفوقات","section":"gov-prep"},{"name":"ثانوية الزبير للمتفوقات","section":"gov-prep"},{"name":"ثانوية شط العرب للمتفوقات","section":"gov-prep"},{"name":"ثانوية الشهيد هشام الموسوي","section":"gov-prep"},{"name":"ثانوية الشهيد محمد باقر الصدر","section":"gov-prep"},{"name":"ثانوية الشهيد رائد جاسم القطراني","section":"gov-prep"},{"name":"ثانوية الشهيدة خالدة تركي عمران","section":"gov-prep"},{"name":"ثانوية شهداء الجلال","section":"gov-prep"},{"name":"ثانوية الحامدات","section":"gov-prep"},{"name":"ثانوية الراقيات","section":"gov-prep"},{"name":"ثانوية الجوهرة","section":"gov-prep"},{"name":"ثانوية مشارق المعرفة","section":"gov-prep"},{"name":"ثانوية الأشواق","section":"gov-prep"},{"name":"ثانوية الحالة","section":"gov-prep"},{"name":"ثانوية النخيل","section":"gov-prep"},{"name":"ثانوية العلياء","section":"gov-prep"},{"name":"ثانوية البليغة","section":"gov-prep"},{"name":"ثانوية نور الوجود","section":"gov-prep"},{"name":"ثانوية نور البتول","section":"gov-prep"},{"name":"ثانوية مدينة العلم","section":"gov-prep"},{"name":"ثانوية العقيدة","section":"gov-prep"},{"name":"ثانوية أصحاب الكساء","section":"gov-prep"},{"name":"ثانوية الشهيد جمعة ناعور","section":"gov-prep"},{"name":"ثانوية الحبيب المصطفى","section":"gov-prep"},{"name":"ثانوية الهوير المسائية للبنين","section":"gov-prep"},{"name":"إعدادية الثوار المسائية للبنين","section":"gov-prep"},{"name":"ثانوية القرنة المسائية للبنين","section":"gov-prep"},{"name":"ثانوية سفوان المسائية للبنين","section":"gov-prep"},{"name":"إعدادية العراق المسائية للبنين","section":"gov-prep"},{"name":"إعدادية أبي الخصيب المسائية للبنين","section":"gov-prep"},{"name":"ثانوية خور الزبير المسائية للبنين","section":"gov-prep"},{"name":"ثانوية المربد المسائية للبنين","section":"gov-prep"},{"name":"ثانوية الدير المسائية للبنين","section":"gov-prep"},{"name":"إعدادية الأحرار المسائية للبنين","section":"gov-prep"},{"name":"ثانوية السراج المنير المسائية للبنين","section":"gov-prep"},{"name":"ثانوية العرب المسائية للبنين","section":"gov-prep"},{"name":"إعدادية المكاسب المسائية للبنين","section":"gov-prep"},{"name":"ثانوية آسيا بنت مزاحم المسائية للبنات","section":"gov-prep"},{"name":"ثانوية الفجر الجديد المسائية للبنات","section":"gov-prep"},{"name":"ثانوية ريحانة الرسول المسائية للبنات","section":"gov-prep"},{"name":"ثانوية القرنة المسائية للبنات","section":"gov-prep"},{"name":"ثانوية زها حديد المسائية للبنات","section":"gov-prep"},{"name":"ثانوية الخليج العربي المسائية المختلطة","section":"gov-prep"},{"name":"ثانوية أم قصر المسائية المختلطة","section":"gov-prep"},{"name":"ثانوية الأحرار المختلطة","section":"gov-prep"},{"name":"ثانوية الترابة المختلطة","section":"gov-prep"},{"name":"ثانوية المهدوية المختلطة","section":"gov-prep"},{"name":"ثانوية العطاء المختلطة","section":"gov-prep"},{"name":"ثانوية المهاجرين المختلطة","section":"gov-prep"},{"name":"ثانوية الكنوز الأهلية","section":"private-prep"},{"name":"ثانوية الجنات الأهلية","section":"private-prep"},{"name":"ثانوية الريان الأهلية","section":"private-prep"},{"name":"ثانوية الرازي النموذجية الأهلية","section":"private-prep"},{"name":"ثانوية الأندلس الأهلية","section":"private-prep"},{"name":"ثانوية دار السلام الأهلية","section":"private-prep"},{"name":"ثانوية حمورابي الأهلية","section":"private-prep"},{"name":"ثانوية العراق الجديد الأهلية","section":"private-prep"},{"name":"ثانوية السياب الأهلية","section":"private-prep"},{"name":"ثانوية الإدريسي النموذجية الأهلية","section":"private-prep"},{"name":"ثانوية الجواهري الأهلية","section":"private-prep"},{"name":"ثانوية أنوار البديع الأهلية","section":"private-prep"},{"name":"ثانوية شط العرب الأهلية","section":"private-prep"},{"name":"ثانوية الزهراء الأهلية","section":"private-prep"},{"name":"ثانوية الإبداع النموذجية الخاصة الأهلية","section":"private-prep"},{"name":"ثانوية البرهان الأهلية","section":"private-prep"},{"name":"ثانوية ابن خلدون الأهلية","section":"private-prep"},{"name":"ثانوية بقية الله النموذجية الأهلية","section":"private-prep"},{"name":"ثانوية الكفاح الأهلية","section":"private-prep"},{"name":"ثانوية دار المعارف الأهلية","section":"private-prep"},{"name":"ثانوية البصرة الفيحاء الأهلية","section":"private-prep"},{"name":"ثانوية المتنبي الأهلية","section":"private-prep"},{"name":"ثانوية الخليج الأهلية","section":"private-prep"},{"name":"ثانوية بوابة المستقبل الأهلية","section":"private-prep"},{"name":"ثانوية آل الرسول الأهلية","section":"private-prep"},{"name":"ثانوية الألباب الأهلية","section":"private-prep"},{"name":"ثانوية الطور الأهلية","section":"private-prep"},{"name":"ثانوية نبراس العلم الأهلية","section":"private-prep"},{"name":"ثانوية عين شمس الأهلية","section":"private-prep"},{"name":"ثانوية الأمين الصادق الأهلية","section":"private-prep"},{"name":"ثانوية جنوب الخير الأهلية","section":"private-prep"},{"name":"ثانوية الإسكندرية الأهلية","section":"private-prep"},{"name":"ثانوية المدى الأهلية","section":"private-prep"},{"name":"ثانوية المقاصد الأهلية","section":"private-prep"},{"name":"ثانوية جيل التفوق الأهلية","section":"private-prep"},{"name":"ثانوية العلوم الكاملة الأهلية","section":"private-prep"},{"name":"ثانوية العليم الأهلية","section":"private-prep"},{"name":"ثانوية منابع العلم الأهلية","section":"private-prep"},{"name":"ثانوية بوادر الخير الأهلية","section":"private-prep"},{"name":"ثانوية ابن النفيس الأهلية","section":"private-prep"},{"name":"ثانوية الشعائر الأهلية","section":"private-prep"},{"name":"ثانوية الاجتهاد الأهلية","section":"private-prep"},{"name":"ثانوية العاصمة الأهلية","section":"private-prep"},{"name":"ثانوية وشق المدائن الأهلية","section":"private-prep"},{"name":"ثانوية الهدف التربوي الأهلية","section":"private-prep"},{"name":"ثانوية نور الجوادين الأهلية","section":"private-prep"},{"name":"ثانوية الصراط القويم الأهلية","section":"private-prep"},{"name":"ثانوية كرم الرحمن الأهلية","section":"private-prep"},{"name":"ثانوية التميز الأهلية","section":"private-prep"},{"name":"ثانوية البصير الأهلية","section":"private-prep"},{"name":"ثانوية الكندي الخاصة","section":"private-prep"},{"name":"ثانوية أوروك الأهلية","section":"private-prep"},{"name":"ثانوية مكارم الأخلاق الأهلية","section":"private-prep"},{"name":"ثانوية أنوار الأمين الأهلية","section":"private-prep"},{"name":"ثانوية المهدي الأهلية","section":"private-prep"},{"name":"ثانوية منازل الكرامة الأهلية","section":"private-prep"},{"name":"ثانوية الإنجاز الأهلية","section":"private-prep"},{"name":"ثانوية ابن سينا الأهلية","section":"private-prep"},{"name":"ثانوية الطيف الأهلية","section":"private-prep"},{"name":"ثانوية الدر المنثور الأهلية","section":"private-prep"},{"name":"ثانوية أبجد الأهلية","section":"private-prep"},{"name":"ثانوية المستقبل الأهلية","section":"private-prep"},{"name":"ثانوية ملتقى الرافدين الأهلية","section":"private-prep"},{"name":"ثانوية السؤدد الأهلية","section":"private-prep"},{"name":"ثانوية تراث الأجيال الأهلية","section":"private-prep"},{"name":"ثانوية الضاد الأهلية","section":"private-prep"},{"name":"ثانوية السديد الأهلية","section":"private-prep"},{"name":"ثانوية الشاهين الأهلية","section":"private-prep"},{"name":"ثانوية شمس المعارف الأهلية","section":"private-prep"},{"name":"ثانوية معقل العلم الأهلية","section":"private-prep"},{"name":"ثانوية الحرة الأهلية","section":"private-prep"},{"name":"ثانوية الجوشن الأهلية","section":"private-prep"},{"name":"ثانوية المنهاج الأمثل الأهلية","section":"private-prep"},{"name":"ثانوية البناء الأهلية","section":"private-prep"},{"name":"ثانوية الفارابي النموذجية الخاصة","section":"private-prep"},{"name":"ثانوية النخيل الأهلية","section":"private-prep"},{"name":"ثانوية العميد الأهلية","section":"private-prep"},{"name":"ثانوية المنجزات الأهلية","section":"private-prep"},{"name":"ثانوية مريم العذراء الأهلية","section":"private-prep"},{"name":"ثانوية حمدان الأهلية","section":"private-prep"},{"name":"ثانوية براعم المستقبل الأهلية","section":"private-prep"},{"name":"ثانوية سبل الرشاد الأهلية","section":"private-prep"},{"name":"ثانوية نور سين الأهلية","section":"private-prep"},{"name":"ثانوية التكاثر الأهلية","section":"private-prep"},{"name":"ثانوية نور الرحمن الأهلية","section":"private-prep"},{"name":"ثانوية جيل الزهراء الأهلية","section":"private-prep"},{"name":"ثانوية مريم الأهلية","section":"private-prep"},{"name":"ثانوية نهج البلاغة الأهلية","section":"private-prep"},{"name":"ثانوية أبناء السلام الأهلية","section":"private-prep"},{"name":"ثانوية الود الأهلية","section":"private-prep"},{"name":"ثانوية فاطمة الزهراء الأهلية","section":"private-prep"},{"name":"ثانوية زين الأهلية","section":"private-prep"},{"name":"ثانوية الفراهيدي النموذجية الخاصة","section":"private-prep"},{"name":"ثانوية السفير الأهلية","section":"private-prep"},{"name":"ثانوية الاعتصام","section":"private-prep"},{"name":"ثانوية الدورة","section":"private-prep"},{"name":"ثانوية زين العابدين","section":"private-prep"},{"name":"ثانوية قائم آل محمد","section":"private-prep"},{"name":"ثانوية بغداد الأهلية","section":"private-prep"},{"name":"ثانوية نون والقلم الأهلية","section":"private-prep"},{"name":"ثانوية كلكامش الأهلية","section":"private-prep"},{"name":"ثانوية الأحرار الأهلية","section":"private-prep"},{"name":"ثانوية الميناء الأهلية","section":"private-prep"},{"name":"ثانوية الأمال الأهلية","section":"private-prep"},{"name":"ثانوية الخالدون الأهلية","section":"private-prep"},{"name":"ثانوية العصر الحديث الأهلية","section":"private-prep"},{"name":"ثانوية أسود الرافدين الأهلية","section":"private-prep"},{"name":"ثانوية منبع الأنوار النموذجية الخاصة","section":"private-prep"},{"name":"ثانوية مصابيح الهدى الأهلية","section":"private-prep"},{"name":"ثانوية نور المصطفى الأهلية","section":"private-prep"},{"name":"ثانوية ميثم التمار","section":"private-prep"},{"name":"ثانوية النخبة الأهلية","section":"private-prep"},{"name":"ثانوية الفضل الأهلية","section":"private-prep"},{"name":"ثانوية علم الهدى الأهلية","section":"private-prep"},{"name":"ثانوية الإمام جعفر الصادق الأهلية","section":"private-prep"},{"name":"ثانوية الامتياز الأهلية","section":"private-prep"},{"name":"ثانوية كفر قاسم","section":"private-prep"},{"name":"ثانوية شمس بلادي الأهلية","section":"private-prep"},{"name":"ثانوية العالمية المتحدة الأهلية","section":"private-prep"},{"name":"ثانوية عطر الجنوب الأهلية","section":"private-prep"},{"name":"ثانوية زهور الحياة الأهلية","section":"private-prep"},{"name":"ثانوية البذور الأهلية","section":"private-prep"},{"name":"ثانوية التكامل الأهلية","section":"private-prep"},{"name":"ثانوية الباشق العربي الأهلية","section":"private-prep"},{"name":"ثانوية أنوار المصطفى الأهلية","section":"private-prep"},{"name":"ثانوية الزيزفون الأهلية","section":"private-prep"},{"name":"ثانوية بلاد النخيل الأهلية","section":"private-prep"},{"name":"ثانوية البهاء الأهلية","section":"private-prep"},{"name":"ثانوية الوعد الأهلية","section":"private-prep"},{"name":"ثانوية الينابيع الأهلية","section":"private-prep"},{"name":"ثانوية الرافدين","section":"private-prep"},{"name":"ثانوية الشافي الأهلية","section":"private-prep"},{"name":"ثانوية صناع الأمل الأهلية","section":"private-prep"},{"name":"ثانوية إسطنبول الأهلية","section":"private-prep"},{"name":"أكاديمية تنمية الإبداع الأهلية","section":"private-prep"},{"name":"ثانوية نور البيان الأهلية","section":"private-prep"},{"name":"ثانوية الأذكياء الأهلية","section":"private-prep"},{"name":"ثانوية العطاء","section":"private-prep"},{"name":"ثانوية آدم الأهلية","section":"private-prep"},{"name":"ثانوية الأحلام الأهلية","section":"private-prep"},{"name":"ثانوية نهر العلوم الأهلية","section":"private-prep"},{"name":"ثانوية الاختيار الأهلية","section":"private-prep"},{"name":"ثانوية أهل العلم الأهلية","section":"private-prep"},{"name":"ثانوية الأرتقاء الأهلية","section":"private-prep"},{"name":"ثانوية أبي الخصيب الأهلية","section":"private-prep"},{"name":"ثانوية المربد الأهلية","section":"private-prep"},{"name":"ثانوية اللؤلؤة الأهلية","section":"private-prep"},{"name":"ثانوية ابن خلدون النموذجية الأهلية","section":"private-prep"},{"name":"ثانوية الأنوار الزاهرة الأهلية","section":"private-prep"},{"name":"ثانوية الشريف الرضي الأهلية","section":"private-prep"},{"name":"ثانوية زينة الودق الأهلية","section":"private-prep"},{"name":"ثانوية عشتار الأهلية","section":"private-prep"},{"name":"ثانوية الفارابي النموذجية الأهلية","section":"private-prep"},{"name":"ثانوية نور الحق الأهلية","section":"private-prep"},{"name":"ثانوية البرهان الأهلية النموذجية","section":"private-prep"},{"name":"ثانوية الكافي الأهلية","section":"private-prep"},{"name":"ثانوية النشأ الجديد الأهلية","section":"private-prep"},{"name":"ثانوية هبة الزهراء الأهلية","section":"private-prep"},{"name":"ثانوية بقية الله الخاصة النموذجية الأهلية","section":"private-prep"},{"name":"ثانوية الحسن بن الهيثم الأهلية","section":"private-prep"},{"name":"ثانوية البصرة الفيحاء النموذجية الأهلية","section":"private-prep"},{"name":"ثانوية أنوار القرنة الأهلية","section":"private-prep"},{"name":"ثانوية الرؤية الذكية الأهلية","section":"private-prep"},{"name":"ثانوية الماء المعين الأهلية","section":"private-prep"},{"name":"ثانوية مستقبل المنهاج الأمثل الأهلية","section":"private-prep"},{"name":"ثانوية النور المبين الأهلية","section":"private-prep"},{"name":"ثانوية أبناء الرازي الأهلية","section":"private-prep"},{"name":"ثانوية الكنوز النموذجية الأهلية","section":"private-prep"},{"name":"ثانوية الكفيل الأهلية","section":"private-prep"},{"name":"ثانوية الرتيل الأهلية","section":"private-prep"},{"name":"ثانوية سما النجاح الأهلية","section":"private-prep"},{"name":"ثانوية الأمراء الأهلية","section":"private-prep"},{"name":"ثانوية الزها الأهلية","section":"private-prep"},{"name":"ثانوية الرازي الأهلية","section":"private-prep"},{"name":"ثانوية الأوحد الأهلية","section":"private-prep"},{"name":"ثانوية الارتقاء الأهلية","section":"private-prep"},{"name":"ثانوية العفة","section":"private-prep"},{"name":"ثانوية نور الهدى","section":"private-prep"},{"name":"ثانوية شموع الأمل الأهلية","section":"private-prep"},{"name":"ثانوية الفارابي الأهلية","section":"private-prep"},{"name":"ثانوية المصطفى الأمين الأهلية","section":"private-prep"},{"name":"ثانوية الآمال الأهلية","section":"private-prep"},{"name":"ثانوية زهور حمورابي الأهلية","section":"private-prep"},{"name":"ثانوية الوهج الأهلية","section":"private-prep"},{"name":"ثانوية الشاهين الأهلية النموذجية","section":"private-prep"},{"name":"ثانوية موطني الأهلية","section":"private-prep"},{"name":"ثانوية البتول الأهلية","section":"private-prep"},{"name":"ثانوية أوائل المبدعين الأهلية","section":"private-prep"},{"name":"ثانوية بصرياثا الأهلية","section":"private-prep"},{"name":"ثانوية المتفوقات","section":"private-prep"},{"name":"ثانوية شهداء قادة النصر الأهلية","section":"private-prep"},{"name":"ثانوية مدينة الإيمان الأهلية","section":"private-prep"},{"name":"ثانوية الفيض الأهلية","section":"private-prep"},{"name":"ثانوية الأقمار المنيرة الأهلية","section":"private-prep"},{"name":"ثانوية النسمات الأهلية","section":"private-prep"},{"name":"ثانوية الجواهري المسائية الأهلية للبنين","section":"private-prep"},{"name":"ثانوية الإنجاز المسائية الأهلية للبنين","section":"private-prep"},{"name":"ثانوية الإنجاز الأهلية المسائية للبنين","section":"private-prep"},{"name":"إعدادية جابر بن حيان المهنية","section":"vocational"},{"name":"إعدادية البصرة الصناعية الرائدة","section":"vocational"}];
+  var selectedSchool = "";
+  var schoolOutsideMode = false;
+  var schoolActiveIdx = -1;
+  function normSchoolText(t){
+    return String(t == null ? "" : t)
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/\s+/g, " ").trim();
+  }
+  BASRA_SCHOOLS.forEach(function(sc){ sc._n = normSchoolText(sc.name); });
+  function schoolBadge(sec){
+    if(sec === "private-prep") return '<span class="school-badge priv">أهلي</span>';
+    if(sec === "vocational") return '<span class="school-badge voc">مهني</span>';
+    return '<span class="school-badge">حكومي</span>';
+  }
+  function searchBasraSchools(q){
+    var words = normSchoolText(q).split(" ").filter(Boolean);
+    if(!words.length) return BASRA_SCHOOLS.slice(0, 30);
+    var out = [];
+    for(var i = 0; i < BASRA_SCHOOLS.length && out.length < 30; i++){
+      var n = BASRA_SCHOOLS[i]._n, ok = true;
+      for(var w = 0; w < words.length; w++){ if(n.indexOf(words[w]) === -1){ ok = false; break; } }
+      if(ok) out.push(BASRA_SCHOOLS[i]);
+    }
+    return out;
+  }
+  function isSchoolDestMode(){
+    var f = $("fDest");
+    return !!f && f.getAttribute("data-token") === "اسم_المدرسة_كاملاً";
+  }
+  function renderSchoolResults(){
+    var box = $("schoolResults"), f = $("fDest");
+    if(!box || !f || !isSchoolDestMode() || schoolOutsideMode){ if(box) box.classList.add("hidden"); return; }
+    var res = searchBasraSchools(f.value);
+    schoolActiveIdx = res.length ? 0 : -1;
+    box.innerHTML = res.length ? res.map(function(sc, i){
+      return '<button type="button" class="school-opt' + (i === 0 ? " active" : "") + '" role="option" data-school="' + esc(sc.name) + '">' + esc(sc.name) + schoolBadge(sc.section) + '</button>';
+    }).join("") : '<div class="school-empty">لا توجد مدرسة مطابقة في دليل البصرة — تأكد من الاسم أو اختر «مدرستي خارج محافظة البصرة» أسفل.</div>';
+    box.classList.remove("hidden");
+    box.querySelectorAll(".school-opt").forEach(function(btn){
+      btn.addEventListener("mousedown", function(ev){ ev.preventDefault(); pickSchool(btn.getAttribute("data-school")); });
+    });
+  }
+  function pickSchool(name){
+    selectedSchool = name;
+    var f = $("fDest");
+    if(f){ f.value = name; f.classList.remove("err"); }
+    var box = $("schoolResults"); if(box) box.classList.add("hidden");
+    $("err3").classList.remove("show");
+    renderSummary(); refreshFormUI("dest");
+  }
+  function outsideDestValue(){
+    var sc = $("outsideSchool") ? $("outsideSchool").value.trim() : "";
+    var gv = $("outsideGov") ? $("outsideGov").value.trim() : "";
+    if(sc && gv) return sc + " - محافظة " + gv;
+    return sc || (gv ? "محافظة " + gv : "");
+  }
+  function schoolDestValid(){
+    if(!isSchoolDestMode()) return true;
+    if(schoolOutsideMode){
+      return !!($("outsideSchool").value.trim() && $("outsideGov").value.trim());
+    }
+    return !!selectedSchool && $("fDest").value === selectedSchool;
+  }
+  function initSchoolPicker(){
+    var f = $("fDest"), chk = $("schoolOutside");
+    if(!f || f._schoolInit) return;
+    f._schoolInit = true;
+    f.addEventListener("input", function(){
+      if(!isSchoolDestMode()) return;
+      if(f.value !== selectedSchool) selectedSchool = "";
+      f.classList.remove("err");
+      renderSchoolResults(); renderSummary();
+    });
+    f.addEventListener("focus", function(){ if(isSchoolDestMode() && !schoolOutsideMode) renderSchoolResults(); });
+    f.addEventListener("blur", function(){ setTimeout(function(){ var b = $("schoolResults"); if(b) b.classList.add("hidden"); }, 150); });
+    f.addEventListener("keydown", function(ev){
+      if(!isSchoolDestMode() || schoolOutsideMode) return;
+      var box = $("schoolResults");
+      var opts = box ? box.querySelectorAll(".school-opt") : [];
+      if(ev.key === "ArrowDown" || ev.key === "ArrowUp"){
+        if(!opts.length) return;
+        ev.preventDefault();
+        schoolActiveIdx = ev.key === "ArrowDown"
+          ? Math.min(opts.length - 1, schoolActiveIdx + 1)
+          : Math.max(0, schoolActiveIdx - 1);
+        opts.forEach(function(o, i){ o.classList.toggle("active", i === schoolActiveIdx); });
+        opts[schoolActiveIdx].scrollIntoView({ block: "nearest" });
+      } else if(ev.key === "Enter"){
+        if(opts.length && schoolActiveIdx >= 0 && !box.classList.contains("hidden")){
+          ev.preventDefault();
+          pickSchool(opts[schoolActiveIdx].getAttribute("data-school"));
+        }
+      } else if(ev.key === "Escape"){
+        if(box) box.classList.add("hidden");
+      }
+    });
+    if(chk) chk.addEventListener("change", function(){
+      schoolOutsideMode = chk.checked;
+      $("outsideFields").classList.toggle("hidden", !schoolOutsideMode);
+      f.disabled = schoolOutsideMode;
+      if(schoolOutsideMode){
+        selectedSchool = ""; f.value = "";
+        var b = $("schoolResults"); if(b) b.classList.add("hidden");
+        $("outsideSchool").focus();
+      } else {
+        $("outsideSchool").value = ""; $("outsideGov").value = "";
+        f.focus(); renderSchoolResults();
+      }
+      renderSummary(); refreshFormUI("dest");
+    });
+    ["outsideSchool", "outsideGov"].forEach(function(id){
+      var el = $(id);
+      if(el) el.addEventListener("input", function(){ el.classList.remove("err"); renderSummary(); refreshFormUI("dest"); });
+    });
+  }
   function fillSchoolsDatalist(list){
     var dl = $("schoolsList");
     if(!dl) return;
@@ -2624,7 +2765,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       destToken = "اسم_المدرسة_كاملاً";
       if(wrap) wrap.classList.remove("hidden");
       $("destLabel").innerHTML = 'اسم المدرسة كاملاً <span class="req">*</span>';
-      $("destNote").textContent = "اسم المدرسة أو الإعدادية التي تخرجت منها — كما في وثيقة التخرج";
+      $("destNote").textContent = "ابحث عن مدرستك في دليل مدارس البصرة الرسمي واخترها من النتائج — الكتابة وحدها لا تكفي. إذا كانت مدرستك خارج البصرة فعّل الخيار أسفل واكتب اسمها ومحافظتها";
+      if(fDest) fDest.placeholder = "ابحث باسم مدرستك…";
       $("destStepTitle").textContent = "اسم المدرسة كاملاً";
     } else if(hasEntity){
       destToken = "الجهة_الموجه_لها_التأييد";
@@ -2637,6 +2779,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       $("destStepTitle").textContent = "بيانات إضافية";
     }
     if(fDest) fDest.setAttribute("data-token", destToken);
+    var picker = $("schoolPicker");
+    if(picker) picker.classList.toggle("hidden", !hasSchool);
+    if(fDest && !hasSchool){ fDest.disabled = false; fDest.placeholder = "أدخل إجابتك"; fDest.setAttribute("list", "schoolsList"); }
+    if(fDest && hasSchool) fDest.removeAttribute("list");
+    if(fDest && hasSchool && schoolOutsideMode) fDest.disabled = true;
+    initSchoolPicker();
     /* حقل نصي لكل حقل غير معروف + حقل الجهة/المدرسة الثاني إن وُجد الاثنان معاً */
     var zone = $("dynFields");
     if(!zone) return;
@@ -2675,6 +2823,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var fDest = $("fDest");
     var dt = fDest ? fDest.getAttribute("data-token") : "";
     if(dt) v[dt] = fDest.value;
+    if(dt === "اسم_المدرسة_كاملاً") v[dt] = schoolOutsideMode ? outsideDestValue() : selectedSchool;
     for(var k in dynValues) v[k] = dynValues[k];
     return v;
   }
@@ -4109,6 +4258,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var fDest = $("fDest");
     var dt = fDest ? fDest.getAttribute("data-token") : "";
     if(dt) d.dest = fDest.value;
+    if(dt === "اسم_المدرسة_كاملاً") d.dest = schoolOutsideMode ? outsideDestValue() : selectedSchool;
     for(var k in dynValues){
       var ev = String(dynValues[k] == null ? "" : dynValues[k]).trim();
       if(ev) d.extra[k] = ev;
@@ -4382,14 +4532,24 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
                     tplTokens.indexOf("الجهة_الموجه_لها_التأييد") !== -1;
     var dynBad = false;
     if(needsDest && !d.dest.trim()) dynBad = true;
+    var schoolBad = isSchoolDestMode() && !schoolDestValid();
+    if(schoolBad) dynBad = true;
     var dynInputs = document.querySelectorAll("#dynFields input[data-token]");
     for(var di = 0; di < dynInputs.length; di++){
       if(!dynInputs[di].value.trim()){ dynBad = true; break; }
     }
     if(dynBad){
-      $("err3").classList.add("show");
+      var err3 = $("err3");
+      err3.textContent = schoolBad
+        ? (schoolOutsideMode
+            ? "اكتب اسم مدرستك ومحافظتها — الخانتان إلزاميتان لمدارس خارج البصرة."
+            : "اختر مدرستك من نتائج البحث في دليل البصرة — الكتابة وحدها لا تكفي، أو فعّل خيار «مدرستي خارج محافظة البصرة».")
+        : "يرجى كتابة الجهة الموجه لها الكتاب قبل الإرسال.";
+      err3.classList.add("show");
+      if(schoolBad) toast(err3.textContent);
       var badEl = null;
-      if(needsDest && !d.dest.trim()){ badEl = $("fDest"); }
+      if(schoolBad && schoolOutsideMode){ badEl = $("outsideSchool").value.trim() ? $("outsideGov") : $("outsideSchool"); }
+      else if(schoolBad || (needsDest && !d.dest.trim())){ badEl = $("fDest"); if(schoolBad) renderSchoolResults(); }
       else {
         for(var dj = 0; dj < dynInputs.length; dj++){
           if(!dynInputs[dj].value.trim()){ badEl = dynInputs[dj]; break; }
@@ -4520,6 +4680,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     $("successZone").classList.remove("show");
     $("wizardZone").classList.remove("hidden");
     $("reqForm").reset();
+    selectedSchool = ""; schoolOutsideMode = false;
+    if($("outsideFields")) $("outsideFields").classList.add("hidden");
+    if($("fDest")) $("fDest").disabled = false;
     dynValues = {};
     applyKindUI();
     resolveStudentTemplate();
