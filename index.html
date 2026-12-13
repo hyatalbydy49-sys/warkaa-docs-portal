@@ -1933,7 +1933,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       dept: deptVal,
       department: deptVal,
       study: d.study || "",
-      stage: d.stage || "",
+      /* مرحلة الوثيقة قيمة قاعدة بيانات فقط (انظر payloadBase) — لا تُعرض */
+      stage: (d.type || "doc") === "cert" ? (d.stage || "") : "",
       date: d.date || "",
       status: d.status || "new",
       outgoing: d.outgoing || "",
@@ -4575,7 +4576,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       name: d.name.trim(),
       department: d.dept,
       dept: d.dept,
-      stage: d.stage,
+      /* الوثيقة بلا مرحلة بالنموذج (الحقل مخفي ومقصود) لكن قواعد
+         Firestore المنشورة تشترط stage ضمن المراحل الأربع عند الإنشاء،
+         فكانت stage الفارغة ترفض كل طلب وثيقة. نرسل قيمة صالحة
+         للقاعدة فقط وتُخفى عند القراءة في docToReq فلا تظهر بملخص
+         الطالب ولا لوحة المدير ولا الكتاب. التأييد مرحلته الحقيقية. */
+      stage: d.type === "cert" ? d.stage : "الأولى",
       study: d.study,
       gender: d.gender,
       type: d.type,
@@ -4777,7 +4783,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         '<div class="field full"><label for="teName">الاسم الكامل</label><input type="text" id="teName" maxlength="100" value="' + esc(found.name) + '" /></div>' +
         '<div class="field full"><label for="teDest">' + (found.type === "cert" ? "الجهة الموجه لها التأييد" : "اسم المدرسة / الإعدادية") + '</label><input type="text" id="teDest" maxlength="200" value="' + esc(found.dest) + '" /></div>' +
         trackSel("teDept", "القسم", TRACK_DEPTS.map(function(d){ return [d, d]; }), found.dept) +
-        trackSel("teStage", "المرحلة", [["الأولى","الأولى"],["الثانية","الثانية"],["الثالثة","الثالثة"],["الرابعة","الرابعة"]], found.stage) +
+        (found.type === "cert" ? trackSel("teStage", "المرحلة", [["الأولى","الأولى"],["الثانية","الثانية"],["الثالثة","الثالثة"],["الرابعة","الرابعة"]], found.stage) : "") +
         trackSel("teStudy", "الدراسة", [["صباحية","صباحية"],["مسائية","مسائية"]], found.study) +
         trackSel("teGender", "الجنس", [["male","طالب"],["female","طالبة"]], found.gender) +
         '</div><div class="settings-actions"><button type="button" class="btn btn-gold" onclick="saveStudentEdit(\'' + esc(found.id) + '\')">حفظ التعديل</button></div></div>';
@@ -4806,7 +4812,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(isMorningOnly(deptVal)) studyVal = "صباحية";
     var updates = {
       name: name, dest: dest, dept: deptVal, department: deptVal,
-      stage: $("teStage").value, study: studyVal, gender: $("teGender").value,
+      stage: $("teStage") ? $("teStage").value : "الأولى", study: studyVal, gender: $("teGender").value,
       editRequested: false, editApproved: false
     };
     /* وثيقة: سجّل مفتاح الاسم المصحح حتى يبقى منع وثيقة ثانية شاملاً */
@@ -5199,6 +5205,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     $("eName").value = r.name;
     $("eDest").value = r.dest;
     $("eDept").value = r.dept;
+    document.querySelectorAll('input[name="estage"]').forEach(function(el){ el.checked = false; });
     checkRadio("estage", r.stage, ["الأولى", "الثانية", "الثالثة", "الرابعة"]);
     checkRadio("egender", r.gender, ["male", "female"]);
     checkRadio("etype", r.type, ["doc", "cert"]);
@@ -5227,7 +5234,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       gender: (function(){ var s = document.querySelector('input[name="egender"]:checked'); return s ? s.value : req.gender; })(),
       type: isStaffRole() ? "cert" : (function(){ var s = document.querySelector('input[name="etype"]:checked'); return s ? s.value : req.type; })(),
       study: studyVal,
-      stage: estageSel ? estageSel.value : req.stage
+      stage: estageSel ? estageSel.value : (req.stage || "الأولى")
     };
     if(updates.type === "cert"){ updates.outgoing = ""; updates.outgoingDate = ""; }
     db.collection("requests").doc(id).update(updates).then(function(){
