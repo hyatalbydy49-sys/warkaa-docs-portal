@@ -1206,15 +1206,20 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         <div class="sb-t"><b id="sideCollegeName">كلية الوركاء الجامعة</b><span>نظام إدارة الطلبات الداخلي</span></div>
       </div>
       <nav aria-label="قائمة الإدارة">
-        <button class="side-item active">
+        <button class="side-item" onclick="window.scrollTo({top:0,behavior:'auto'})">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           لوحة المعلومات
         </button>
-        <a class="side-item" href="#adminTableZone" onclick="scrollAdminTable(event)">
+        <button class="side-item active" id="navDoc" aria-pressed="true" onclick="sideTab('doc',event)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-          طلبات الطلبة
-          <span class="cnt" id="sideCount">0</span>
-        </a>
+          طلبات الوثيقة
+          <span class="cnt" id="sideCountDoc">0</span>
+        </button>
+        <button class="side-item" id="navCert" aria-pressed="false" onclick="sideTab('cert',event)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7"/><path d="m9.5 9 2 2 3.5-3.5"/></svg>
+          طلبات التأييد
+          <span class="cnt" id="sideCountCert">0</span>
+        </button>
         <button class="side-item" id="navTemplates" onclick="scrollTemplates(event)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
           القوالب
@@ -1948,6 +1953,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       var on = (id === "tabCert") === (currentTab === "cert");
       el.classList.toggle("active", on);
       el.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    [["navDoc","doc"],["navCert","cert"]].forEach(function(pair){
+      var el = $(pair[0]); if(!el) return;
+      var on = currentTab === pair[1];
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
     });
     feedRequests = requests.filter(feedVisible).slice(0, 8);
     renderFeed();
@@ -3908,6 +3919,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     ev.preventDefault();
     $("adminTableZone").scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
   };
+  /* عنصرا القائمة الجانبية طلبات الوثيقة وطلبات التأييد يبدلان خانة
+     النوع نفسها التي تبدلها التبويبات العليا ثم ينزلان للجدول */
+  window.sideTab = function(t, ev){
+    if(ev) ev.preventDefault();
+    switchTab(t);
+    var zone = $("adminTableZone");
+    if(zone) zone.scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
+  };
   /* نافذة الموظفين للتأييدات فقط: إخفاء القوالب والإعدادات ومعاينة
      موقع الطلبة وإحصائية الوثائق، وقفل فلتر النوع على التأييدات. */
   function applyRoleUI(){
@@ -3938,6 +3957,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       var on = (id === "tabCert") === (currentTab === "cert");
       el.classList.toggle("active", on);
       el.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var nd = $("navDoc");
+    if(nd) nd.classList.toggle("hidden", staff && !docs);
+    [["navDoc","doc"],["navCert","cert"]].forEach(function(pair){
+      var el = $(pair[0]); if(!el) return;
+      var on = currentTab === pair[1];
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
   function loginFail(){
@@ -4662,7 +4689,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     animateCount($("stToday"), vis.filter(function(r){ return r.date === t; }).length);
     animateCount($("stDocs"), vis.filter(function(r){ return r.type === "doc"; }).length);
     animateCount($("stCerts"), vis.filter(function(r){ return r.type === "cert"; }).length);
-    $("sideCount").textContent = vis.length;
+    $("sideCountDoc").textContent = vis.filter(function(r){ return r.type === "doc"; }).length;
+    $("sideCountCert").textContent = vis.filter(function(r){ return r.type === "cert"; }).length;
     renderChart();
     var rows = filtered();
     var body = $("reqTableBody");
