@@ -1867,6 +1867,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   var SIGNER = "م.م. حسن يوسف هاشم";
   var SIGNER_ROLE = "مدير قسم الشؤون والتسجيل";
+  /* قالبا علي الجديدان للوثيقة والتأييد (2026-12-14): توقيعان — العميد
+     ومعاون العميد للشؤون الادارية في الكتابين */
+  var DOC_SIGNERS = [
+    { name: "أ.د محمود سالم ثامر", role: "عميد الكلية" },
+    { name: "أ.د داود سلمان علي", role: "معاون العميد للشؤون الادارية" }
+  ];
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function $(id){ return document.getElementById(id); }
@@ -2866,6 +2872,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
      فتعمل مع القوالب الرسمية والمرفوعة على حد سواء (repAll لا يفعل شيئاً إن غابت العبارة). */
   function applyGenderWording(text, gender){
     var out = String(text == null ? "" : text);
+    /* «الطالب/ة» صيغة قالب الوثيقة المحايدة للجنسين — تُحمى من تحويلات
+       الجنس حتى لا تصير «الطالبة/ة» للمؤنث */
+    out = repAll(out, "الطالب/ة", "\uE000");
     if(gender === "female"){
       /* العبارة الكاملة أولاً كما في كتب الكلية الجاهزة — ثم تحويلات الكلمات
          لمن لم تطابق عبارته الكاملة؛ (?!ة) تمنع مضاعفة «مستمرة» إلى «مستمرةة» */
@@ -2912,7 +2921,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       out = repAll(out, "زُوّدت", "زُوّد");
       out = repAll(out, "زودت", "زود");
     }
-    return out;
+    return repAll(out, "\uE000", "الطالب/ة");
   }
 
   /* كشف حقول قالب جديد: MERGEFIELD أولاً (نفس مشي fillMergeFields)،
@@ -3150,7 +3159,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       text = text.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
       text = text.replace(/\s+/g, " ").trim();
       if(!text) continue;
-      if(/حسن يوسف|محمود سالم|عميد الكلية|وتفضلوا|نسخة منه|للحفظ|مدير التسجيل|مدير شعبة|مدير قسم/.test(text)) continue;
+      if(/حسن يوسف|محمود سالم|داود سلمان|عميد الكلية|معاون العميد|وتفضلوا|نسخة منه|للحفظ|مدير التسجيل|مدير شعبة|مدير قسم/.test(text)) continue;
       if(/^[\/ 0-9]+$/.test(text)) continue;
       paras.push(text);
     }
@@ -3199,13 +3208,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           .split("ومازال مستمراً بالدراسة، وبناءاً على طلبه زود").join("ومازال&nbsp;مستمراً بالدراسة، وبناءً على طلبه زُوّد");
       }
     }
-    var sign =
-      '<p class="respect">وتفضلوا بقبول وافر الاحترام' + (isCert ? '' : '.') + '</p>' +
-      '<div class="sign"><div class="name">' + SIGNER + '</div>' +
-      '<div class="role">' + SIGNER_ROLE + '</div>' +
-      '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
-    var studentWord = r.gender === "female" ? "الطالبة" : (r.gender === "male" ? "الطالب" : "الطالب/ة");
-    return officialHead(isCert ? "" : (r.outgoing || ""), isCert ? "" : outgoingDateText(r.outgoingDate), false) + body + sign + copiesBlock(isCert ? "الطالب" : studentWord) + officialFoot();
+    var sign = docSignHTML();
+    return officialHead(isCert ? "" : (r.outgoing || ""), isCert ? "" : outgoingDateText(r.outgoingDate), false) + body + sign + copiesBlock("الطالب") + officialFoot();
   }
 
   /* مفتاح التمييز (flash) في المعاينة: للقوالب الرسمية أسماء الحقول القديمة، وللمرفوعة أسماء الحقول نفسها */
@@ -3602,6 +3606,17 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       '<span class="ph"><span>07858888881</span><span>07758888881</span></span>' +
       '<span class="em">info@warkauni.edu.iq</span></div></div>';
   }
+  /* توقيعا الوثيقة والتأييد بقالبَي علي الجديدين: العميد ثم معاون العميد
+     للشؤون الادارية وكل واحد تحته تاريخه الفارغ / / 2026 */
+  function docSignHTML(){
+    var h = '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>';
+    DOC_SIGNERS.forEach(function(sg, idx){
+      h += '<div class="sign"' + (idx ? ' style="margin-top:10px"' : '') + '><div class="name">' + sg.name + '</div>' +
+        '<div class="role">' + sg.role + '</div>' +
+        '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
+    });
+    return h;
+  }
   function letterHTML(r){
     var female = r.gender === "female";
     var studentWord = female ? "الطالبة" : (r.gender === "male" ? "الطالب" : "الطالب/ة");
@@ -3610,29 +3625,20 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
        / / 2026) بلا رقم صادر ولا تاريخ صادر مملوءين ولو حمل الطلب
        القديم صادراً مسجلاً عليه */
     var head = officialHead(isCertL ? "" : (r.outgoing || ""), isCertL ? "" : outgoingDateText(r.outgoingDate), false);
-    var sign =
-      '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>' +
-      '<div class="sign"><div class="name">' + SIGNER + '</div>' +
-      '<div class="role">' + SIGNER_ROLE + '</div>' +
-      '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     if(!isCertL){
       /* كلمة الدراسة في الكتاب الموحد «الصباحية/المسائية» للجميع كما في صياغة حسن */
       var studyWord = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
-      /* الوثيقة تصميم واحد للجنسين بصياغة الأستاذ حسن الجديدة (upload-8، 2026-11-07):
-         توقيع «م.م. حسن يوسف هاشم» / «مدير قسم الشؤون والتسجيل» للجنسين */
-      var docSign =
-        '<p class="respect">وتفضلوا بقبول وافر الاحترام.</p>' +
-        '<div class="sign"><div class="name">' + SIGNER + '</div>' +
-        '<div class="role">' + SIGNER_ROLE + '</div>' +
-        '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
+      /* الوثيقة بقالب علي الجديد (2026-12-14): صيغة «الطالب/ة» المحايدة
+         للجنسين وتوقيعا العميد ومعاون العميد للشؤون الادارية */
+      var docSign = docSignHTML();
       var body =
         '<p class="to-line">الى/ ' + fill(r.dest, "اسم المدرسة / الإعدادية", "dest") + '</p>' +
         '<p class="subj-line">م/ وثيقة الدراسة الاعدادية <bdi>(الاصلية)</bdi></p>' +
-        '<p class="greet">تحية طيبة.</p>' +
+        '<p class="greet">تحية طيبة..</p>' +
         '<p class="body-text" dir="rtl">نظراً لقبول الطالب/ة <bdi>(' + fill(r.name, "الاسم الكامل", "name") + ')</bdi> في كليتنا / قسم ' +
           fill(r.dept, "القسم", "dept") + ' / الدراسة ' + fill(studyWord, "صباحية/مسائية", "study") +
           ' / للسنة الدراسية <bdi dir="ltr">' + YEAR + '</bdi>، راجين تزويدنا بالوثيقة الدراسية الاعدادية <bdi>(الاصلية)</bdi> للطالب/ة اعلاه وذلك لإكمال متطلبات التسجيل.</p>';
-      return head + body + docSign + copiesBlock(studentWord) + officialFoot();
+      return head + body + docSign + copiesBlock("الطالب") + officialFoot();
     }
     var bodyC;
     /* قالبا علي حرفياً (2026-12-13): المذكر «ومازال مستمراً بالدراسة،
@@ -3640,11 +3646,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
        مستمرة بالدراسة، وبناءً على طلبها زودت» — والتوقيع بلا نقطة أخيرة
        وتاريخه الفارغ / / 2026 كما بالقالب */
     var studyWordC = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
-    var certSign =
-      '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>' +
-      '<div class="sign"><div class="name">' + SIGNER + '</div>' +
-      '<div class="role">' + SIGNER_ROLE + '</div>' +
-      '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
+    var certSign = docSignHTML();
     if(female){
       bodyC = '<p class="body-text" dir="rtl">نؤيد لكم بأن الطالبة <bdi>(' + fill(r.name, "الاسم الكامل", "name") + ')</bdi> الملصقة صورتها أعلاه هي إحدى طالبات كليتنا في قسم <bdi>(' +
         fill(r.dept, "القسم", "dept") + ' / المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
@@ -3824,8 +3826,18 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var values = {};
     for(var k in raw) values[k] = xmlEsc(raw[k]);
     out = fillMergeFields(out, values);
-    out = normalizeSignerXml(out);
-    if(certTpl) out = applyNewCertTemplateXml(out, gender);
+    if(certTpl){
+      /* التأييد بقالب علي الجديد بتوقيعَي العميد والمعاون — لا
+         normalizeSignerXml حتى لا يرجع التوقيع لحسن يوسف هاشم */
+      out = applyNewCertTemplateXml(out, gender);
+      out = applyTwoSignersXml(out);
+    } else if(!t || t.kind === "doc"){
+      /* كتاب الوثيقة بقالب علي الجديد — لا normalizeSignerXml حتى لا
+         يستبدل توقيع العميد بتوقيع التأييد */
+      out = applyNewDocTemplateXml(out);
+    } else {
+      out = normalizeSignerXml(out);
+    }
     return out;
   }
   /* Split document.xml into: everything up to and including the <w:body…>
@@ -3870,6 +3882,96 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     out = repAll(out, "مدير التسجيل وشؤون الطلبة", SIGNER_ROLE);
     out = repAll(out, "مدير قسم التسجيل وشؤون الطلبة", SIGNER_ROLE);
     return out;
+  }
+  /* كتاب طلب الوثيقة بقالب علي الجديد (2026-12-14) عند التنزيل:
+     تحية طيبة.. وسطر الاحترام بلا نقطة أخيرة وتوقيعان — أ.د محمود سالم
+     ثامر عميد الكلية ثم أ.د داود سلمان علي معاون العميد للشؤون الادارية
+     وكل واحد تحته تاريخه الفارغ. القالب المرفوع الجديد أصلاً لا يتغير
+     توقيعاه. نسخة منه «اضبارة الطالب.. للحفظ» للجنسين كما بالقالب */
+  function applyNewDocTemplateXml(xml){
+    var out = String(xml || "");
+    out = repAll(out, "اضبارة الطالبة.. للحفظ", "اضبارة الطالب.. للحفظ");
+    /* «الطالب/ة» مقسمة على runs في قالب المستودع فتفلت من حماية تحويل
+       الجنس وتصير «الطالبة/ة» للمؤنث — ترجع لصيغة القالب المحايدة */
+    out = repAll(out, "الطالبة/ة", "الطالب/ة");
+    out = out.replace(/الطالبة(<\/w:t>(?:<[^>]+>)*\/<\/w:t>(?:<[^>]+>)*ة)/g, "الطالب$1");
+    return applyTwoSignersXml(out, true);
+  }
+  /* توقيعا العميد والمعاون بقالبَي علي الجديدين للوثيقة والتأييد:
+     كتلة التوقيع القديمة (حسن يوسف هاشم أو العميد وحده) تصير كتلتين
+     وكل واحدة تحتها تاريخها الفارغ. fixPunct للوثيقة: تحية طيبة..
+     وسطر الاحترام بلا نقطة أخيرة كما بقالبها */
+  function applyTwoSignersXml(xml, fixPunct){
+    var out = String(xml || "");
+    var paras = [], m, pRe = /<w:p[\s>][\s\S]*?<\/w:p>/g;
+    while((m = pRe.exec(out)) !== null) paras.push({ start: m.index, end: m.index + m[0].length, xml: m[0] });
+    function pText(px){ return px.replace(/<[^>]+>/g, ""); }
+    function paraWithText(px, text){
+      var pPr = /<w:pPr(?:\s[^>]*)?>[\s\S]*?<\/w:pPr>/.exec(px);
+      var rPr = /<w:rPr(?:\s[^>]*)?>[\s\S]*?<\/w:rPr>/.exec(px);
+      return "<w:p>" + (pPr ? pPr[0] : "") + "<w:r>" + (rPr ? rPr[0] : "") +
+        '<w:t xml:space="preserve">' + xmlEsc(text) + " </w:t></w:r></w:p>";
+    }
+    var rebuilt = "", cur = 0, i = 0;
+    var hasAssistant = out.indexOf("داود سلمان") !== -1;
+    while(i < paras.length){
+      var pt = paras[i], t = pText(pt.xml), tt = t.trim();
+      if(!hasAssistant && /حسن يوسف هاشم|محمود سالم ثامر/.test(t)){
+        /* كتلة التوقيع القديمة: الاسم ثم اللقب ثم التاريخ الفارغ */
+        var roleP = paras[i + 1], dateP = paras[i + 2];
+        if(roleP && dateP && /مدير|عميد/.test(pText(roleP.xml)) && /^[\/ 0-9]+$/.test(pText(dateP.xml).trim())){
+          rebuilt += out.slice(cur, pt.start);
+          var shrink = function(px){
+            return px.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="32"/>')
+                     .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="32"/>');
+          };
+          DOC_SIGNERS.forEach(function(sg){
+            rebuilt += shrink(paraWithText(pt.xml, sg.name)) + shrink(paraWithText(roleP.xml, sg.role)) + shrink(dateP.xml);
+          });
+          cur = dateP.end;
+          i += 3;
+          continue;
+        }
+      }
+      if(fixPunct && (tt === "تحية طيبة." || tt === "وتفضلوا بقبول وافر الاحترام.")){
+        rebuilt += out.slice(cur, pt.start) + paraWithText(pt.xml, tt === "تحية طيبة." ? "تحية طيبة.." : "وتفضلوا بقبول وافر الاحترام");
+        cur = pt.end;
+      }
+      i++;
+    }
+    rebuilt += out.slice(cur);
+    /* الفقرات الفارغة الزائدة تنضغط حتى يبقى الكتاب صفحة وحدة مع
+       التوقيعين ونسخة منه أسفل الكتاب بحجم مقروء كما بالتأييد */
+    var emptyRun = 0;
+    rebuilt = rebuilt.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
+      var t = p.replace(/<[^>]+>/g, "").trim();
+      if(!t && p.indexOf("<w:drawing") === -1 && p.indexOf("<w:pict") === -1 && p.indexOf('w:type="page"') === -1){
+        emptyRun++;
+        return emptyRun > 0 ? "" : p;
+      }
+      emptyRun = 0;
+      return p;
+    });
+    var firstCopy = true;
+    rebuilt = rebuilt.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
+      var t = p.replace(/<[^>]+>/g, "");
+      if(t.indexOf("نسخة منه") === -1 && t.indexOf("للحفظ") === -1) return p;
+      var q = p.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="26"/>')
+               .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="26"/>');
+      if(firstCopy){
+        firstCopy = false;
+        if(q.indexOf("<w:spacing") !== -1){
+          q = q.replace(/<w:spacing([^>]*?)\/>/, function(m, attrs){
+            attrs = attrs.replace(/\s*w:before="\d+"/, "");
+            return '<w:spacing' + attrs + ' w:before="60"/>';
+          });
+        } else if(q.indexOf("</w:pPr>") !== -1){
+          q = q.replace("</w:pPr>", '<w:spacing w:before="60" w:line="360" w:lineRule="auto"/></w:pPr>');
+        }
+      }
+      return q;
+    });
+    return rebuilt;
   }
   /* تحويل متن قالب التأييد القديم إلى القالب الجديد عند التنزيل:
      صورة ملصقة. النصوص المتصلة فقط — إن كان القالب
