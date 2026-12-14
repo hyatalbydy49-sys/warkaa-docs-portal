@@ -4202,11 +4202,20 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           if(m >= 0 && !/\/\s*$/.test(nodes[m].txt) && nodes[m + 1] && nodes[m + 1].txt === " ") nodes[m + 1].txt = " / ";
         }
       }
-      return q.replace(/<w:t([^>]*)>(\d+)<\/w:t>/g, function(m, attrs, idx){
+      q = q.replace(/<w:t([^>]*)>(\d+)<\/w:t>/g, function(m, attrs, idx){
         var n = nodes[+idx];
         var a = n.attrs;
         if(/^\s|\s$/.test(n.txt) && a.indexOf("xml:space") === -1) a += ' xml:space="preserve"';
         return "<w:t" + a + ">" + n.txt + "</w:t>";
+      });
+      /* اتجاه الأقواس كما قالب علي حرفياً: runs متن قالبه كلها تحمل
+         w:rtl فتظهر الأقواس (الاسم) و(القسم / المرحلة / الدراسة)،
+         وبدونها يعكس الوورد القوسين فيظهران )الاسم( — علي أكد
+         الانعكاس بنفسه 2026-12-14. نحقن w:rtl بكل run بالفقرة */
+      return q.replace(/<w:r(?=[\s>])[^>]*>[\s\S]*?<\/w:r>/g, function(run){
+        if(run.indexOf("<w:rtl") !== -1) return run;
+        if(run.indexOf("</w:rPr>") !== -1) return run.replace("</w:rPr>", "<w:rtl/></w:rPr>");
+        return run.replace(/^(<w:r(?:\s[^>]*)?>)/, "$1<w:rPr><w:rtl/></w:rPr>");
       });
     });
     return out;
