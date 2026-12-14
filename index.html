@@ -1714,7 +1714,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     "هـ": [6,11,34,41,43,48,63,67,74,76,78,80,81,88,108,111,113,127,130,132,136,152,162,164,166,168,169,170,171,173,175,176,184,185,187,190,192,194,197,199,209,213],
     "م": [8,9,15,17,22,25,27,28,33,34,35,37,41,45,49]
   };
-  function isCertReq(r){ return !!r && r.type === "cert"; }
+  /* طلب تأييد قديم قد لا يحمل type لكن قالبه taeed — يعامل تأييداً بكل
+     المسارات حتى لا يُسند له صادر ولا يطبع برقم */
+  function isCertReq(r){ return !!r && (r.type === "cert" || r.templateId === "taeed"); }
   /* حالة الصادر الحية: التسلسلات المستعملة فعلاً على وثائق حية فقط —
      التأييدات القديمة بأرقام صادر لا تحجز شيئاً ولا تُحتسب. */
   function outgoingState(){
@@ -1924,11 +1926,16 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function docToReq(doc){
     var d = doc.data() || {};
     var deptVal = d.department || d.dept || "";
+    /* طلبات قديمة بصيغ ناقصة: تأييد بلا type يعرف من قالبه، والجنس قد
+       يكون طالب/طالبة/ذكر/أنثى، والمرحلة قد تحمل كلمة «المرحلة» معها */
+    var oldType = d.type || (d.templateId === "taeed" ? "cert" : "doc");
+    var oldGender = /طالبة|أنثى|انثى|female/.test(d.gender || "") ? "female"
+      : (/طالب|ذكر|male/.test(d.gender || "") ? "male" : (d.gender || ""));
     var r = {
       id: doc.id,
       name: d.name || "",
-      gender: d.gender || "",
-      type: d.type || "doc",
+      gender: oldGender,
+      type: oldType,
       templateId: d.templateId || "",
       templateName: d.templateName || "",
       extra: d.extra || {},
@@ -1937,7 +1944,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       department: deptVal,
       study: d.study || "",
       /* مرحلة الوثيقة قيمة قاعدة بيانات فقط (انظر payloadBase) — لا تُعرض */
-      stage: (d.type || "doc") === "cert" ? (d.stage || "") : "",
+      stage: oldType === "cert" ? String(d.stage || "").replace(/^\s*المرحلة\s+/, "") : "",
       date: d.date || "",
       status: d.status || "new",
       outgoing: d.outgoing || "",
@@ -2847,6 +2854,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       v["الجهة_الموجه_لها_التأييد"] = (r && r.dest) || "";
       if(r && r.extra) for(var k2 in r.extra) v[k2] = r.extra[k2];
     }
+    /* مرحلة قديمة تحمل كلمة «المرحلة» معها لا تكرر في الكتاب */
+    v["المرحلة"] = String(v["المرحلة"] || "").replace(/^\s*المرحلة\s+/, "").trim();
     var evening = String(v["الدراسة"] || "").indexOf("مسائ") !== -1;
     if(tpl && tpl.studyStyle === "صباحي") v["الدراسة"] = evening ? "مسائي" : "صباحي";
     else v["الدراسة"] = evening ? "المسائية" : "الصباحية";
@@ -3175,13 +3184,28 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       return '<p class="body-text">' + customParaHTML(p, tpl, r) + "</p>";
     }).join("");
     var isCert = r.type === "cert" || tplKind(tpl) === "cert";
+    if(isCert){
+      /* معاينة التأييد من قالب مرفوع بنفس صيغة قالبَي علي وأقواس ملتصقة */
+      body = body.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")")
+        .split("للعام للدراسي").join("للعام الدراسي")
+        .split("بهذا التأييد .").join("بهذا التأييد.");
+      if(r.gender === "female"){
+        body = body.split(") هي إحدى طالبات").join(") الملصقة صورتها أعلاه هي إحدى طالبات")
+          .split(" و مستمرة بالدراسة و بناءاً على طلبها زودت").join(" ومازالت&nbsp;مستمرة بالدراسة، وبناءً على طلبها زودت")
+          .split("ومازالت مستمرة بالدراسة و بناءاً على طلبها زودت").join("ومازالت&nbsp;مستمرة بالدراسة، وبناءً على طلبها زودت");
+      } else if(r.gender === "male"){
+        body = body.split("ومازال مستمر بالدراسة و بناءاً على طلبه زود").join("ومازال&nbsp;مستمراً بالدراسة، وبناءً على طلبه زُوّد")
+          .split("2026/2027 ومازال").join("2026/2027، ومازال")
+          .split("ومازال مستمراً بالدراسة، وبناءاً على طلبه زود").join("ومازال&nbsp;مستمراً بالدراسة، وبناءً على طلبه زُوّد");
+      }
+    }
     var sign =
-      '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>' +
+      '<p class="respect">وتفضلوا بقبول وافر الاحترام' + (isCert ? '' : '.') + '</p>' +
       '<div class="sign"><div class="name">' + SIGNER + '</div>' +
       '<div class="role">' + SIGNER_ROLE + '</div>' +
       '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     var studentWord = r.gender === "female" ? "الطالبة" : (r.gender === "male" ? "الطالب" : "الطالب/ة");
-    return officialHead(isCert ? "" : (r.outgoing || ""), isCert ? "" : outgoingDateText(r.outgoingDate), isCert) + body + sign + copiesBlock(studentWord) + officialFoot();
+    return officialHead(isCert ? "" : (r.outgoing || ""), isCert ? "" : outgoingDateText(r.outgoingDate), false) + body + sign + copiesBlock(isCert ? "الطالب" : studentWord) + officialFoot();
   }
 
   /* مفتاح التمييز (flash) في المعاينة: للقوالب الرسمية أسماء الحقول القديمة، وللمرفوعة أسماء الحقول نفسها */
@@ -3540,7 +3564,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     return '<div class="copies"><b>نسخة منه الى</b><br>' +
       'قسم التسجيل و شؤون الطلبة.. للحفظ<br>' +
       'اضبارة ' + studentWord + '.. للحفظ<br>' +
-      'الصادرة.. للحفظ</div>';
+      'الصادرة .. للحفظ</div>';
   }
   /* Official college letterhead (verbatim from the college template header):
      right (Arabic): ministry calligraphy logo + college name + registration dept.
@@ -3552,8 +3576,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     return parseInt(p[2], 10) + " / " + parseInt(p[1], 10) + " / " + p[0];
   }
   function officialHead(numText, dateText, hideNumline){
-    var num = numText ? esc(numText) : "ش ط /";
-    var dt = dateText ? esc(dateText) : "&nbsp;/&nbsp; / 2026";
+    /* سطرا الترويسة كما بقالب علي حرفياً: «العـدد :  ش ط  /» و«التاريخ :
+       /     /  2026» — التأييد بلا رقم صادر ولا تاريخ صادر مملوءين لكن
+       اختصار ش ط وخانات التاريخ الفارغة تبقى كما بالقالب */
+    var num = numText ? esc(numText) : "ش ط&nbsp;&nbsp;/";
+    var dt = dateText ? esc(dateText) : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;2026";
     return '<img class="wm" src="' + WARKA_LOGO + '" alt="">' +
       '<div class="doc-inner">' +
       '<div class="doc-head">' +
@@ -3567,7 +3594,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           '<div class="en2">AL-Warka College</div>' +
         '</div>' +
       '</div>' +
-      (hideNumline ? '<div class="numline">&nbsp;</div>' : '<div class="numline">العدد: ' + num + '<br>التاريخ: ' + dt + '</div>');
+      (hideNumline ? '<div class="numline">&nbsp;</div>' : '<div class="numline">العـدد :&nbsp;&nbsp;' + num + '<br>التاريخ :&nbsp;' + dt + '</div>');
   }
   /* Official college footer (verbatim from the college template footer1) */
   function officialFoot(){
@@ -3578,13 +3605,17 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function letterHTML(r){
     var female = r.gender === "female";
     var studentWord = female ? "الطالبة" : (r.gender === "male" ? "الطالب" : "الطالب/ة");
-    var head = officialHead(r.type === "cert" ? "" : (r.outgoing || ""), r.type === "cert" ? "" : outgoingDateText(r.outgoingDate), r.type === "cert");
+    var isCertL = isCertReq(r);
+    /* التأييد: سطرا العدد/التاريخ يظهران فارغين كما بقالب علي (ش ط / و
+       / / 2026) بلا رقم صادر ولا تاريخ صادر مملوءين ولو حمل الطلب
+       القديم صادراً مسجلاً عليه */
+    var head = officialHead(isCertL ? "" : (r.outgoing || ""), isCertL ? "" : outgoingDateText(r.outgoingDate), false);
     var sign =
       '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>' +
       '<div class="sign"><div class="name">' + SIGNER + '</div>' +
       '<div class="role">' + SIGNER_ROLE + '</div>' +
       '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
-    if(r.type === "doc"){
+    if(!isCertL){
       /* كلمة الدراسة في الكتاب الموحد «الصباحية/المسائية» للجميع كما في صياغة حسن */
       var studyWord = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
       /* الوثيقة تصميم واحد للجنسين بصياغة الأستاذ حسن الجديدة (upload-8، 2026-11-07):
@@ -3604,27 +3635,29 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       return head + body + docSign + copiesBlock(studentWord) + officialFoot();
     }
     var bodyC;
-    /* قالب التأييد الجديد (علي 2026-12-13): الملصقة صورتها أعلاه،
-       توقيع م.م. حسن يوسف هاشم مدير قسم الشؤون والتسجيل، وبلا عدد/تاريخ صادر نهائياً */
+    /* قالبا علي حرفياً (2026-12-13): المذكر «ومازال مستمراً بالدراسة،
+       وبناءً على طلبه زُوّد» بفاصلة بعد العام الدراسي، والمؤنث «ومازالت
+       مستمرة بالدراسة، وبناءً على طلبها زودت» — والتوقيع بلا نقطة أخيرة
+       وتاريخه الفارغ / / 2026 كما بالقالب */
     var studyWordC = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
     var certSign =
-      '<p class="respect">وتفضلوا بقبول وافر الاحترام.</p>' +
+      '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>' +
       '<div class="sign"><div class="name">' + SIGNER + '</div>' +
       '<div class="role">' + SIGNER_ROLE + '</div>' +
       '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     if(female){
       bodyC = '<p class="body-text" dir="rtl">نؤيد لكم بأن الطالبة <bdi>(' + fill(r.name, "الاسم الكامل", "name") + ')</bdi> الملصقة صورتها أعلاه هي إحدى طالبات كليتنا في قسم <bdi>(' +
         fill(r.dept, "القسم", "dept") + ' / المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
-        ')</bdi> للعام الدراسي <bdi dir="ltr">' + YEAR + '</bdi> ومازالت مستمرة بالدراسة، وبناءً على طلبها زودت بهذا التأييد.</p>';
+        ')</bdi> للعام الدراسي <bdi dir="ltr">' + YEAR + '</bdi> ومازالت&nbsp;مستمرة بالدراسة، وبناءً على طلبها زودت بهذا التأييد.</p>';
     } else {
       bodyC = '<p class="body-text" dir="rtl">نؤيد لكم بأن الطالب <bdi>(' + fill(r.name, "الاسم الكامل", "name") + ')</bdi> الملصقة صورته أعلاه هو أحد طلبة كليتنا في قسم <bdi>(' +
         fill(r.dept, "القسم", "dept") + ' / المرحلة ' + fill(r.stage, "المرحلة", "stage") + ' / الدراسة ' + fill(studyWordC, "صباحية/مسائية", "study") +
-        ')</bdi> للعام الدراسي <bdi dir="ltr">' + YEAR + '</bdi> ومازال مستمراً بالدراسة، وبناءً على طلبه زود بهذا التأييد.</p>';
+        ')</bdi> للعام الدراسي <bdi dir="ltr">' + YEAR + '</bdi>، ومازال&nbsp;مستمراً بالدراسة، وبناءً على طلبه زُوّد بهذا التأييد.</p>';
     }
     return head +
       '<p class="to-line">إلى/ ' + fill(r.dest, "الجهة الموجه لها التأييد", "dest") + '</p>' +
       '<p class="subj-line">م/ تأييد</p>' +
-      '<p class="greet">تحية طيبة..</p>' + bodyC + certSign + copiesBlock(studentWord) + officialFoot();
+      '<p class="greet">تحية طيبة..</p>' + bodyC + certSign + copiesBlock("الطالب") + officialFoot();
   }
   /* ---------- Word export: fill the college's real .docx templates ----------
      The official templates live next to the site in templates/:
@@ -3779,7 +3812,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   var genderXmlCache = {};
   function fillTemplateXml(xml, r, tpl){
     var t = tpl || templateForReq(r);
-    var gender = (r && r.gender) || "";
+    var certTpl = isCertReq(r) || (t && t.kind === "cert");
+    /* تأييد قديم بلا جنس: صيغة المذكر كما بالمعاينة حتى لا يخرج نص مختلط */
+    var gender = (r && r.gender) || (certTpl ? "male" : "");
     /* تحويلات الجنس تعتمد على القالب والجنس فقط — تُحسب مرة واحدة لكل
        قالب وجنس وتُعاد لكل الكتب بدل إعادة مسح النص كاملاً لكل كتاب */
     var cacheKey = (t && t.id ? t.id : "") + "|" + gender;
@@ -3790,7 +3825,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     for(var k in raw) values[k] = xmlEsc(raw[k]);
     out = fillMergeFields(out, values);
     out = normalizeSignerXml(out);
-    if(r && r.type === "cert") out = applyNewCertTemplateXml(out, gender);
+    if(certTpl) out = applyNewCertTemplateXml(out, gender);
     return out;
   }
   /* Split document.xml into: everything up to and including the <w:body…>
@@ -3852,10 +3887,75 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       out = repAll(out, "الملصق صورته أعلاه هو احد", "الملصقة صورته أعلاه هو أحد");
       out = repAll(out, "الملصق صورته أعلاه هو أحد", "الملصقة صورته أعلاه هو أحد");
     }
-    /* الأقواس ملتصقة بالنص بلا فراغات داخلية في كتاب التأييد المنزل */
-    out = repAll(out, "( ", "(");
-    out = repAll(out, " )", ")");
-    out = repAll(out, ")للعام الدراسي", ") للعام الدراسي");
+    /* صيغة قالبَي علي حرفياً: المذكر بفاصلة بعد العام الدراسي و«زُوّد»
+       بالشدة، والمؤنث «ومازالت مستمرة» كاملة مع «الملصقة صورتها أعلاه»
+       (تحويل الجنس وحده كان يسقطها ويسقط «ومازالت») */
+    if(gender === "female"){
+      out = repAll(out, ") هي إحدى طالبات", ") الملصقة صورتها أعلاه هي إحدى طالبات");
+      out = repAll(out, ") هي احدى طالبات", ") الملصقة صورتها أعلاه هي إحدى طالبات");
+      out = repAll(out, " و مستمرة بالدراسة و بناءاً على طلبها زودت", " ومازالت مستمرة بالدراسة، وبناءً على طلبها زودت");
+      out = repAll(out, "ومازالت مستمرة بالدراسة و بناءاً على طلبها زودت", "ومازالت مستمرة بالدراسة، وبناءً على طلبها زودت");
+      out = repAll(out, "ومازالت مستمرة بالدراسة، وبناءاً على طلبها", "ومازالت مستمرة بالدراسة، وبناءً على طلبها");
+    } else if(gender === "male"){
+      out = repAll(out, "ومازال مستمر بالدراسة و بناءاً على طلبه زود", "ومازال مستمراً بالدراسة، وبناءً على طلبه زُوّد");
+      out = repAll(out, "2026/2027 ومازال", "2026/2027، ومازال");
+      out = repAll(out, "ومازال مستمراً بالدراسة، وبناءاً على طلبه زود", "ومازال مستمراً بالدراسة، وبناءً على طلبه زُوّد");
+    }
+    out = repAll(out, "للعام للدراسي", "للعام الدراسي");
+    out = repAll(out, "بهذا التأييد .", "بهذا التأييد.");
+    /* نسخة منه كما بالقالب للجنسين: «اضبارة الطالب.. للحفظ» */
+    out = repAll(out, "اضبارة الطالبة.. للحفظ", "اضبارة الطالب.. للحفظ");
+    /* «ومازال مستمراً» و«ومازالت مستمرة» لا تنقسمان على سطرين */
+    out = repAll(out, "ومازال مستمراً", "ومازال\u00A0مستمراً");
+    out = repAll(out, "ومازالت مستمرة", "ومازالت\u00A0مستمرة");
+    /* الأقواس ملتصقة بالنص بلا فراغات داخلية في فقرة متن التأييد:
+       الفراغات متعددة وموزعة على runs فلا يكفي استبدال «( » مرة واحدة.
+       نعالج نصوص الفقرة عقدة عقدة مع حدود الـ runs بينها */
+    out = out.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
+      var t = p.replace(/<[^>]+>/g, "");
+      if(t.indexOf("نؤيد لكم بأن") === -1) return p;
+      var nodes = [];
+      var q = p.replace(/<w:t([^>]*)>([^<]*)<\/w:t>/g, function(m, attrs, txt){
+        nodes.push({ attrs: attrs, txt: txt });
+        return "<w:t" + attrs + ">" + (nodes.length - 1) + "</w:t>";
+      });
+      nodes.forEach(function(n){
+        n.txt = n.txt.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").replace(/ {2,}/g, " ");
+      });
+      for(var i = 1; i < nodes.length; i++){
+        if(/\(\s*$/.test(nodes[i - 1].txt)) nodes[i].txt = nodes[i].txt.replace(/^\s+/, "");
+        if(/^\s*\)/.test(nodes[i].txt)) nodes[i - 1].txt = nodes[i - 1].txt.replace(/\s+$/, "");
+        if(/^\/ /.test(nodes[i].txt) && nodes[i - 1].txt && !/\s$/.test(nodes[i - 1].txt)) nodes[i].txt = " " + nodes[i].txt;
+        if(/\)$/.test(nodes[i - 1].txt) && /^[^\s\)]/.test(nodes[i].txt)) nodes[i].txt = " " + nodes[i].txt;
+      }
+      /* قالب المؤنث كلماته مقسمة run لكل كلمة: «احدى طلبة» تصير «إحدى
+         طالبات» والشرطة قبل «المرحلة» ترجع و«ومازالت مستمرة» لا تنقسم */
+      for(var j = 0; j < nodes.length; j++){
+        var tr = nodes[j].txt.trim();
+        if(gender === "female" && tr === "احدى") nodes[j].txt = nodes[j].txt.replace("احدى", "إحدى");
+        if(gender === "female" && tr === "طلبة"){
+          for(var k = j - 1; k >= 0; k--){
+            var pk = nodes[k].txt.trim();
+            if(!pk) continue;
+            if(pk === "احدى" || pk === "إحدى") nodes[j].txt = nodes[j].txt.replace("طلبة", "طالبات");
+            break;
+          }
+        }
+        if((tr === "ومازال" || tr === "ومازالت") && nodes[j + 1] && nodes[j + 1].txt === " ") nodes[j + 1].txt = "\u00A0";
+        if(tr === "المرحلة"){
+          for(var m = j - 1; m >= 0; m--){
+            if(nodes[m].txt.trim()) break;
+          }
+          if(m >= 0 && !/\/\s*$/.test(nodes[m].txt) && nodes[m + 1] && nodes[m + 1].txt === " ") nodes[m + 1].txt = " / ";
+        }
+      }
+      return q.replace(/<w:t([^>]*)>(\d+)<\/w:t>/g, function(m, attrs, idx){
+        var n = nodes[+idx];
+        var a = n.attrs;
+        if(/^\s|\s$/.test(n.txt) && a.indexOf("xml:space") === -1) a += ' xml:space="preserve"';
+        return "<w:t" + a + ">" + n.txt + "</w:t>";
+      });
+    });
     /* فقرات فارغة متراكمة في القالب تدفع نسخة منه لصفحة ثانية:
        تبقى فقرتان فارغتان كحد أقصى بين أي نصين فيبقى الكتاب صفحة وحدة */
     var emptyRun = 0;
@@ -3891,16 +3991,21 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     });
     return out;
   }
-  /* مسح سطر العدد/التاريخ من ترويسة التأييد: لا رقم صادر ولا تاريخ
-     صادر يظهران في التأييد المطبوع نهائياً. */
-  function clearNumlineXml(xml){
-    /* التأييد بلا عدد وبلا تاريخ أعلى الكتاب نهائياً: تحذف فقرة العدد
-       وفقرة التاريخ كاملتين من الترويسة لأن كلماتهما مقسمة على runs
-       مجزأة في القالب الرسمي فلا يكفي مسح «ش ط» وحدها */
+  /* سطرا العدد/التاريخ في ترويسة التأييد يبقيان كما بقالب علي حرفياً
+     «العـدد :  ش ط  /» و«التاريخ :         /     /  2026» فارغين:
+     التأييد بلا رقم صادر ولا تاريخ صادر مملوءين، لكن اختصار ش ط نفسه
+     لا يحذف. أي أرقام مملوءة في قالب مرفوع تُمسح ويبقى 2026 وحده */
+  function blankNumlineXml(xml){
     return String(xml || "").replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
       var t = p.replace(/<[^>]+>/g, "").replace(/ـ/g, "");
-      if(/^\s*العدد\s*:/.test(t) || /^\s*التاريخ\s*:/.test(t)) return "";
-      return p;
+      var isNum = /^\s*العدد\s*:/.test(t), isDate = /^\s*التاريخ\s*:/.test(t);
+      if(!isNum && !isDate) return p;
+      return p.replace(/<w:t([^>]*)>([^<]*)<\/w:t>/g, function(m, attrs, txt){
+        var s = txt.replace(/[0-9٠-٩]+/g, function(d){
+          return (isDate && d === "2026") ? d : "";
+        });
+        return "<w:t" + attrs + ">" + s + "</w:t>";
+      });
     });
   }
   /* تعبئة سطر «العدد/التاريخ» في ترويسة القالب: «ش ط» تصير رقم الصادر
@@ -4010,7 +4115,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             numParts.forEach(function(np, j){
               var newName = "word/headerOut" + i + "x" + j + ".xml";
               var newRid = "rIdOut" + i + "x" + j;
-              newFiles.push({ name: newName, xml: list[i].type === "cert" ? clearNumlineXml(np.xml) : fillNumlineXml(np.xml, list[i]._outNum, list[i]._outDate) });
+              newFiles.push({ name: newName, xml: isCertReq(list[i]) ? blankNumlineXml(np.xml) : fillNumlineXml(np.xml, list[i]._outNum, list[i]._outDate) });
               if(np.relsXml) newFiles.push({ name: "word/_rels/headerOut" + i + "x" + j + ".xml.rels", xml: np.relsXml });
               ctAdd += '<Override PartName="/' + newName + '" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>';
               relAdd += '<Relationship Id="' + newRid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="' + newName.replace(/^word\//, "") + '"/>';
