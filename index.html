@@ -359,19 +359,25 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   .a4 .doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
   .a4 .doc-head .side-ar{flex:1.2;text-align:right}
   .a4 .doc-head .side-ar .mohe{display:block;width:138px;max-width:100%;height:auto;margin-bottom:3px}
-  .a4 .doc-head .college{font-size:17.5px;font-weight:700;color:#0B2C4A;font-family:"Amiri","Noto Naskh Arabic",serif}
-  .a4 .doc-head .dept{font-size:12.5px;font-weight:600;color:#8a6a1f;font-family:"Tajawal",sans-serif}
+  .a4 .doc-head .college{font-size:17.5px;font-weight:700;color:#0B2C4A;font-family:"AbdoMaster-DemiBold","Amiri","Noto Naskh Arabic",serif}
+  .a4 .doc-head .dept{font-size:12.5px;font-weight:600;color:#8a6a1f;font-family:"AbdoMaster-DemiBold","Amiri","Noto Naskh Arabic",serif}
   .a4 .doc-head .side-en{flex:1;text-align:left;direction:ltr;padding-top:2px}
   .a4 .doc-head .side-en .en1{font-family:Georgia,"Times New Roman",serif;font-size:10.5px;font-weight:700;color:#0B2C4A;line-height:1.4}
   .a4 .doc-head .side-en .en2{font-family:Georgia,"Times New Roman",serif;font-size:13px;font-weight:700;color:#0B2C4A;letter-spacing:.3px;margin-top:3px}
-  .a4 .numline{text-align:left;font-size:11.5px;color:#333;line-height:1.9;border-bottom:3px double #0B2C4A;padding-bottom:9px;margin:6px 0 16px}
-  .a4 .doc-foot{margin-top:28px;border-top:2px dashed #9a9a9a;padding-top:7px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:"Tajawal",sans-serif;font-size:11.5px;color:#444}
-  .a4 .doc-foot .ph{direction:ltr;display:flex;gap:16px;font-weight:700;color:#333}
-  .a4 .doc-foot .em{direction:ltr;color:#0b5fa5}
-  .a4 .to-line{font-size:15.5px;font-weight:700;margin:0 0 3px}
-  .a4 .subj-line{font-size:15.5px;font-weight:700;margin:0 0 13px}
-  .a4 .greet{font-size:15.5px;margin:0 0 8px}
-  .a4 p.body-text{font-size:15.5px;line-height:2.05;text-align:justify;margin:0 0 10px;direction:rtl;unicode-bidi:plaintext}
+  .a4 .numline{text-align:right;font-size:13px;font-weight:700;color:#111;line-height:1.9;border-bottom:2px solid #E3BB13;padding-bottom:9px;margin:6px 0 16px;font-family:"Traditional Arabic","Amiri","Noto Naskh Arabic",serif}
+  .a4 .doc-foot{margin-top:28px;border-top:2px solid #E3BB13;padding-top:7px;font-family:"GE SS Two Bold","Tajawal",sans-serif;font-size:12.5px;font-weight:700;color:#0070C0}
+  .a4 .doc-foot .foot-row{display:flex;align-items:center;gap:10px}
+  .a4 .doc-foot .loc{flex:1;text-align:right}
+  .a4 .doc-foot .ph{direction:ltr;display:flex;gap:16px;justify-content:center;flex:1}
+  .a4 .doc-foot .foot-spacer{flex:1}
+  .a4 .doc-foot .em{display:block;direction:ltr;text-align:center;color:#0070C0;margin-top:2px}
+  .a4 .to-line{font-size:15px;font-weight:700;margin:0;text-align:center;font-family:"Traditional Arabic","PT Bold Heading","Amiri",serif}
+  .a4 .subj-line{font-size:16.5px;font-weight:700;margin:0 0 26px;text-align:center;font-family:"Times New Roman","Traditional Arabic",serif}
+  .a4 .doc-inner.cert .to-line,.a4 .doc-inner.cert .subj-line{font-size:20px;font-family:"Traditional Arabic","Amiri",serif}
+  .a4 .greet{font-size:15px;font-weight:700;margin:0 0 24px;font-family:"Traditional Arabic","PT Bold Heading","Amiri",serif}
+  .a4 .doc-inner.cert .greet{font-size:16.5px;margin:0;font-family:"Times New Roman","Traditional Arabic",serif}
+  .a4 p.body-text{font-size:16px;line-height:1.9;text-align:justify;margin:0 0 24px;direction:rtl;unicode-bidi:plaintext;font-family:"Times New Roman","Traditional Arabic",serif}
+  .a4 .doc-inner.cert p.body-text{margin:0 0 72px}
   .a4 bdi{unicode-bidi:isolate}
   .a4 .fill{unicode-bidi:isolate}
   .req-tabs{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}
@@ -383,13 +389,15 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   .a4 .fill.empty{color:#b3372f;border-bottom-color:#b3372f;font-weight:600;font-size:.92em}
   .a4 .fill.flash{animation:fillFlash 1s ease-out}
   @keyframes fillFlash{0%{background:rgba(217,164,65,.55);box-shadow:0 0 0 3px rgba(217,164,65,.35)}100%{background:transparent;box-shadow:none}}
-  .a4 .respect{font-size:15.5px;text-align:center;margin:20px 0 4px;font-weight:700}
-  .a4 .sign{margin-top:28px;text-align:left;line-height:2}
-  .a4 .sign .name{font-size:15.5px;font-weight:700;color:#0B2C4A;font-family:"Amiri","Noto Naskh Arabic",serif}
-  .a4 .sign .role{font-size:14.5px;font-weight:700}
-  .a4 .sign .date{font-size:14px;direction:ltr;text-align:left;color:#333}
-  .a4 .copies{margin-top:42px;font-size:14.5px;line-height:2.05;color:#222;clear:both}
-  .a4 .copies b{color:#0B2C4A}
+  .a4 .respect{font-size:21px;text-align:center;margin:0;font-weight:700;font-family:"Times New Roman","Traditional Arabic",serif}
+  .a4 .sign{margin-top:72px;text-align:left;line-height:1.9;font-family:"PT Bold Heading","Traditional Arabic","Amiri",serif}
+  .a4 .sign.second{margin-top:24px}
+  .a4 .sign .name{font-size:15px;font-weight:700;color:#111}
+  .a4 .sign .role{font-size:15px;font-weight:700}
+  .a4 .sign .date{font-size:15px;direction:ltr;text-align:left;color:#111;font-weight:700}
+  .a4 .copies{margin-top:48px;font-size:10.5px;line-height:1.6;color:#111;clear:both;text-align:right;font-family:"Times New Roman","Traditional Arabic",serif;font-weight:700}
+  .a4 .doc-inner.cert .copies{margin-top:24px}
+  .a4 .copies b{color:#111;text-decoration:underline;text-underline-offset:3px}
 
   /* ===== Success ===== */
   .success-zone{display:none;padding:44px 26px 50px;text-align:center}
@@ -3136,9 +3144,25 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       });
     });
     if(!tokens.length) return null;
+    /* سطر «إلى/» فارغ في قالب علي للوثيقة: نحقن حقل المدرسة فيه حتى
+       يطلع اسم المدرسة بالكتاب ولا يبقى السطر فارغاً */
+    if(tokens.indexOf(destToken) === -1){
+      for(var di = 0; di < analyzed.length; di++){
+        var dpt = analyzed[di];
+        if(dpt.a && /^\s*(?:إ|ا)لى\s*\//.test(dpt.a.text)){
+          dpt.injectDest = true;
+          tokens.unshift(destToken);
+          break;
+        }
+      }
+    }
     var out = "", cur = 0;
     analyzed.forEach(function(pt){
       var newXml = (pt.a && pt.a.spans.length) ? rebuildParagraph(pt.xml, pt.a) : pt.xml;
+      if(pt.injectDest){
+        var lastInfo = pt.a.info[pt.a.info.length - 1];
+        newXml = newXml.replace(/<\/w:p>$/, mergeFieldRun(destToken, lastInfo ? lastInfo.rPr : "") + "</w:p>");
+      }
       out += xml.slice(cur, pt.start) + newXml;
       cur = pt.end;
     });
@@ -3190,7 +3214,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   /* معاينة قالب مرفوع: نص القالب نفسه مع الترويسة والتوقيع و«نسخة منه الى» */
   function customLetterHTML(r, tpl, paras){
     var body = paras.map(function(p){
-      return '<p class="body-text">' + customParaHTML(p, tpl, r) + "</p>";
+      var cls = /^\s*(الى|إلى)\//.test(p) ? "to-line" : (/^\s*م\//.test(p) ? "subj-line" : (/تحية طيبة/.test(p) ? "greet" : "body-text"));
+      return '<p class="' + cls + '">' + customParaHTML(p, tpl, r) + "</p>";
     }).join("");
     var isCert = r.type === "cert" || tplKind(tpl) === "cert";
     if(isCert){
@@ -3209,7 +3234,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       }
     }
     var sign = docSignHTML();
-    return officialHead(isCert ? "" : (r.outgoing || ""), isCert ? "" : outgoingDateText(r.outgoingDate), false) + body + sign + copiesBlock("الطالب") + officialFoot();
+    return officialHead(isCert ? "" : (r.outgoing || ""), isCert ? "" : outgoingDateText(r.outgoingDate), false, isCert ? "cert" : "doc") + body + sign + copiesBlock("الطالب") + officialFoot();
   }
 
   /* مفتاح التمييز (flash) في المعاينة: للقوالب الرسمية أسماء الحقول القديمة، وللمرفوعة أسماء الحقول نفسها */
@@ -3566,9 +3591,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   function copiesBlock(studentWord){
     return '<div class="copies"><b>نسخة منه الى</b><br>' +
-      'قسم التسجيل و شؤون الطلبة.. للحفظ<br>' +
-      'اضبارة ' + studentWord + '.. للحفظ<br>' +
-      'الصادرة .. للحفظ</div>';
+      '• قسم التسجيل و شؤون الطلبة.. للحفظ<br>' +
+      '• اضبارة ' + studentWord + '.. للحفظ<br>' +
+      '• الصادرة .. للحفظ</div>';
   }
   /* Official college letterhead (verbatim from the college template header):
      right (Arabic): ministry calligraphy logo + college name + registration dept.
@@ -3579,14 +3604,15 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(p.length !== 3) return "";
     return parseInt(p[2], 10) + " / " + parseInt(p[1], 10) + " / " + p[0];
   }
-  function officialHead(numText, dateText, hideNumline){
+  function officialHead(numText, dateText, hideNumline, kind){
     /* سطرا الترويسة كما بقالب علي حرفياً: «العـدد :  ش ط  /» و«التاريخ :
        /     /  2026» — التأييد بلا رقم صادر ولا تاريخ صادر مملوءين لكن
-       اختصار ش ط وخانات التاريخ الفارغة تبقى كما بالقالب */
-    var num = numText ? esc(numText) : "ش ط&nbsp;&nbsp;/";
-    var dt = dateText ? esc(dateText) : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;2026";
+       اختصار ش ط وخانات التاريخ الفارغة تبقى كما بالقالب. علامة RLM بين
+       مجموعات الأرقام حتى لا يتبادل التسلسل و1802 بصرياً */
+    var num = numText ? esc(String(numText).replace(/(\d)\//g, "$1\u200F/")) : "ش ط&nbsp;&nbsp;/";
+    var dt = dateText ? '<bdi dir="ltr">' + esc(dateText) + '</bdi>' : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;2026";
     return '<img class="wm" src="' + WARKA_LOGO + '" alt="">' +
-      '<div class="doc-inner">' +
+      '<div class="doc-inner' + (kind === "cert" ? " cert" : " doc") + '">' +
       '<div class="doc-head">' +
         '<div class="side-ar">' +
           '<img class="mohe" src="' + MOHE_LOGO + '" alt="وزارة التعليم العالي والبحث العلمي">' +
@@ -3602,8 +3628,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   /* Official college footer (verbatim from the college template footer1) */
   function officialFoot(){
-    return '<div class="doc-foot"><span>العراق – البصرة</span>' +
+    /* تذييل قالب علي: العراق – البصرة يميناً ورقما الهاتف بالوسط
+       والإيميل تحتهما بسطر ثانٍ */
+    return '<div class="doc-foot"><div class="foot-row"><span class="loc">العراق – البصرة</span>' +
       '<span class="ph"><span>07858888881</span><span>07758888881</span></span>' +
+      '<span class="foot-spacer"></span></div>' +
       '<span class="em">info@warkauni.edu.iq</span></div></div>';
   }
   /* توقيعا الوثيقة والتأييد بقالبَي علي الجديدين: العميد ثم معاون العميد
@@ -3611,7 +3640,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function docSignHTML(){
     var h = '<p class="respect">وتفضلوا بقبول وافر الاحترام</p>';
     DOC_SIGNERS.forEach(function(sg, idx){
-      h += '<div class="sign"' + (idx ? ' style="margin-top:10px"' : '') + '><div class="name">' + sg.name + '</div>' +
+      h += '<div class="sign' + (idx ? ' second' : '') + '"><div class="name">' + sg.name + '</div>' +
         '<div class="role">' + sg.role + '</div>' +
         '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
     });
@@ -3624,7 +3653,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     /* التأييد: سطرا العدد/التاريخ يظهران فارغين كما بقالب علي (ش ط / و
        / / 2026) بلا رقم صادر ولا تاريخ صادر مملوءين ولو حمل الطلب
        القديم صادراً مسجلاً عليه */
-    var head = officialHead(isCertL ? "" : (r.outgoing || ""), isCertL ? "" : outgoingDateText(r.outgoingDate), false);
+    var head = officialHead(isCertL ? "" : (r.outgoing || ""), isCertL ? "" : outgoingDateText(r.outgoingDate), false, isCertL ? "cert" : "doc");
     if(!isCertL){
       /* كلمة الدراسة في الكتاب الموحد «الصباحية/المسائية» للجميع كما في صياغة حسن */
       var studyWord = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
@@ -3680,14 +3709,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function repAll(text, search, replacement){
     return text.split(search).join(replacement);
   }
-  /* حجم خط العنوان (سطرا «إلى/» و«م/») = 16 في كل الكتب — طلب شعبة
-     التسجيل: القوالب الرسمية مصممة العنوان أكبر من المتن، فنوحّده
-     على 16 عند تحميل القالب مهما كان حجمه الأصلي في الملف */
+  /* أحجام وخطوط فقرات القالب تبقى كما صممها قالب علي حرفياً — لا
+     توحيد لحجم العنوان ولا استبدال لخط أي فقرة موجودة بالقالب */
   function resizeTitleXml(xml){
-    return String(xml || "").replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
-      if(p.indexOf("اسم_المدرسة_كاملاً") === -1 && p.indexOf("الجهة_الموجه_لها_التأييد") === -1 && p.indexOf("وثيقة") === -1 && p.indexOf("م/ تأييد") === -1) return p;
-      return p.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="32"/>').replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="32"/>');
-    });
+    return String(xml || "");
   }
   /* تحميل قالب: من مجلد templates/ بالمستودع للقوالب الرسمية،
      ومن مقاطع Firestore للقوالب المرفوعة (تُقرأ المقاطع فقط هنا، عند التنزيل). */
@@ -3922,8 +3947,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         if(roleP && dateP && /مدير|عميد/.test(pText(roleP.xml)) && /^[\/ 0-9]+$/.test(pText(dateP.xml).trim())){
           rebuilt += out.slice(cur, pt.start);
           var shrink = function(px){
-            return px.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="32"/>')
-                     .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="32"/>');
+            return px.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="28"/>')
+                     .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="28"/>');
           };
           DOC_SIGNERS.forEach(function(sg){
             rebuilt += shrink(paraWithText(pt.xml, sg.name)) + shrink(paraWithText(roleP.xml, sg.role)) + shrink(dateP.xml);
@@ -3940,37 +3965,100 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       i++;
     }
     rebuilt += out.slice(cur);
-    /* الفقرات الفارغة الزائدة تنضغط حتى يبقى الكتاب صفحة وحدة مع
-       التوقيعين ونسخة منه أسفل الكتاب بحجم مقروء كما بالتأييد */
-    var emptyRun = 0;
-    rebuilt = rebuilt.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
-      var t = p.replace(/<[^>]+>/g, "").trim();
-      if(!t && p.indexOf("<w:drawing") === -1 && p.indexOf("<w:pict") === -1 && p.indexOf('w:type="page"') === -1){
-        emptyRun++;
-        return emptyRun > 0 ? "" : p;
+    return normalizeBookLayoutXml(rebuilt, fixPunct ? "doc" : "cert");
+  }
+  /* توزيع صفحة الكتاب كما قالبَي علي حرفياً (صورة القالب 2026-12-14):
+     وثيقة: فارغة بعد الموضوع ووحدة بعد التحية ووحدة بعد النص و3 قبل
+     توقيع العميد ووحدة بين التوقيعين و2 قبل نسخة منه. تأييد: فارغة
+     بعد الموضوع و3 بعد النص قبل الاحترام و3 قبل توقيع العميد ووحدة
+     بين التوقيعين ووحدة قبل نسخة منه. نسخة منه 10pt كما القالب وبلا
+     مسافة قبل عنوانها. يطبق على كل قالب مهما كان مصدره حتى الكتب
+     القديمة تطلع بنفس التوزيع وصفحة وحدة */
+  function normalizeBookLayoutXml(xml, kind){
+    var out = String(xml || "");
+    var paras = [], m, pRe = /<w:p[\s>][\s\S]*?<\/w:p>/g;
+    while((m = pRe.exec(out)) !== null) paras.push({ start: m.index, end: m.index + m[0].length, xml: m[0] });
+    if(!paras.length) return out;
+    function pText(px){ return px.replace(/<[^>]+>/g, ""); }
+    function pKind(px){
+      var t = pText(px), tt = t.trim();
+      if(!tt){
+        if(px.indexOf("<w:drawing") !== -1 || px.indexOf("<w:pict") !== -1 ||
+           px.indexOf("<w:object") !== -1 || px.indexOf('w:type="page"') !== -1) return "other";
+        return "empty";
       }
-      emptyRun = 0;
-      return p;
-    });
-    var firstCopy = true;
-    rebuilt = rebuilt.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
-      var t = p.replace(/<[^>]+>/g, "");
-      if(t.indexOf("نسخة منه") === -1 && t.indexOf("للحفظ") === -1) return p;
-      var q = p.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="26"/>')
-               .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="26"/>');
-      if(firstCopy){
-        firstCopy = false;
-        if(q.indexOf("<w:spacing") !== -1){
-          q = q.replace(/<w:spacing([^>]*?)\/>/, function(m, attrs){
-            attrs = attrs.replace(/\s*w:before="\d+"/, "");
-            return '<w:spacing' + attrs + ' w:before="60"/>';
-          });
-        } else if(q.indexOf("</w:pPr>") !== -1){
-          q = q.replace("</w:pPr>", '<w:spacing w:before="60" w:line="360" w:lineRule="auto"/></w:pPr>');
+      if(/^\s*(الى|إلى)\//.test(t)) return "to";
+      if(/^\s*م\//.test(t)) return "subj";
+      if(tt.indexOf("تحية طيبة") === 0) return "greet";
+      if(t.indexOf("نؤيد لكم بأن") !== -1 || t.indexOf("نظراً لقبول") !== -1) return "body";
+      if(t.indexOf("وتفضلوا بقبول") !== -1) return "respect";
+      if(t.indexOf("محمود سالم") !== -1) return "deanName";
+      if(t.indexOf("داود سلمان") !== -1) return "asstName";
+      if(tt.indexOf("عميد الكلية") !== -1 && tt.indexOf("معاون") === -1) return "deanRole";
+      if(t.indexOf("معاون العميد") !== -1) return "asstRole";
+      if(/^[\/ 0-9]+$/.test(tt)) return "signDate";
+      if(t.indexOf("نسخة منه") !== -1) return "copies";
+      if(t.indexOf("للحفظ") !== -1) return "copyItem";
+      return "other";
+    }
+    paras.forEach(function(pt){ pt.kind = pKind(pt.xml); });
+    var emptyTpl = null;
+    paras.forEach(function(pt){ if(!emptyTpl && pt.kind === "empty") emptyTpl = pt.xml; });
+    if(!emptyTpl) emptyTpl = '<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:p>';
+    var wideEmpty = '<w:p><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/>' +
+      '<w:ind w:right="720" w:firstLine="720"/><w:jc w:val="both"/></w:pPr></w:p>';
+    function targetBetween(prev, next, existing){
+      var key = prev + ">" + next;
+      if(key === "subj>greet") return 1;
+      if(key === "greet>body") return kind === "doc" ? 1 : 0;
+      if(key === "body>respect") return kind === "doc" ? 1 : 3;
+      if(key === "respect>deanName") return 3;
+      if(key === "signDate>asstName") return 1;
+      if(key === "signDate>copies") return kind === "doc" ? 2 : 1;
+      if(prev === "to" || prev === "deanName" || prev === "deanRole" ||
+         prev === "asstName" || prev === "asstRole" || prev === "copies" ||
+         prev === "copyItem") return 0;
+      return Math.min(existing, 1);
+    }
+    function fixCopies(px){
+      return px.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="20"/>')
+               .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="20"/>')
+               .replace(/(<w:spacing[^>]*?)\s*w:before="\d+"/g, "$1");
+    }
+    var rebuilt = "", cur = 0, i = 0;
+    while(i < paras.length){
+      var pt = paras[i];
+      if(pt.kind === "empty"){
+        var j = i;
+        while(j < paras.length && paras[j].kind === "empty") j++;
+        var prevKind = i > 0 ? paras[i - 1].kind : "";
+        var nextKind = j < paras.length ? paras[j].kind : "";
+        var existing = j - i;
+        var target = (prevKind && nextKind) ? targetBetween(prevKind, nextKind, existing) : existing;
+        rebuilt += out.slice(cur, pt.start);
+        for(var e = 0; e < target; e++){
+          if(e < existing) rebuilt += paras[i + e].xml;
+          else rebuilt += (prevKind === "subj" && nextKind === "greet") ? wideEmpty : emptyTpl;
+        }
+        cur = paras[j - 1].end;
+        i = j;
+        continue;
+      }
+      /* فقرة غير فارغة تليها مباشرة فقرة غير فارغة بلا فراغ بينهما:
+         نحقن الفارغات المطلوبة إن غابت من القالب */
+      var next = paras[i + 1];
+      rebuilt += out.slice(cur, pt.start);
+      rebuilt += (pt.kind === "copies" || pt.kind === "copyItem") ? fixCopies(pt.xml) : pt.xml;
+      cur = pt.end;
+      if(next && next.kind !== "empty"){
+        var need = targetBetween(pt.kind, next.kind, 0);
+        for(var n = 0; n < need; n++){
+          rebuilt += (pt.kind === "subj" && next.kind === "greet") ? wideEmpty : emptyTpl;
         }
       }
-      return q;
-    });
+      i++;
+    }
+    rebuilt += out.slice(cur);
     return rebuilt;
   }
   /* تحويل متن قالب التأييد القديم إلى القالب الجديد عند التنزيل:
@@ -4058,39 +4146,6 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         return "<w:t" + a + ">" + n.txt + "</w:t>";
       });
     });
-    /* فقرات فارغة متراكمة في القالب تدفع نسخة منه لصفحة ثانية:
-       تبقى فقرتان فارغتان كحد أقصى بين أي نصين فيبقى الكتاب صفحة وحدة */
-    var emptyRun = 0;
-    out = out.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
-      var t = p.replace(/<[^>]+>/g, "").trim();
-      if(!t && p.indexOf("<w:drawing") === -1 && p.indexOf("<w:pict") === -1 && p.indexOf('w:type="page"') === -1){
-        emptyRun++;
-        return emptyRun > 2 ? "" : p;
-      }
-      emptyRun = 0;
-      return p;
-    });
-    /* نسخة منه أسفل الكتاب بحجم مقروء وبمسافة واضحة بعد التوقيع:
-       فقراتها في القالب 10pt فترفع إلى 14pt وتثبت بمسافة قبل أولها */
-    var firstCopy = true;
-    out = out.replace(/<w:p[\s>][\s\S]*?<\/w:p>/g, function(p){
-      var t = p.replace(/<[^>]+>/g, "");
-      if(t.indexOf("نسخة منه") === -1 && t.indexOf("للحفظ") === -1) return p;
-      var q = p.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="28"/>')
-               .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="28"/>');
-      if(firstCopy){
-        firstCopy = false;
-        if(q.indexOf("<w:spacing") !== -1){
-          q = q.replace(/<w:spacing([^>]*?)\/>/, function(m, attrs){
-            attrs = attrs.replace(/\s*w:before="\d+"/, "");
-            return '<w:spacing' + attrs + ' w:before="240"/>';
-          });
-        } else if(q.indexOf("</w:pPr>") !== -1){
-          q = q.replace("</w:pPr>", '<w:spacing w:before="240" w:line="360" w:lineRule="auto"/></w:pPr>');
-        }
-      }
-      return q;
-    });
     return out;
   }
   /* سطرا العدد/التاريخ في ترويسة التأييد يبقيان كما بقالب علي حرفياً
@@ -4102,11 +4157,28 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       var t = p.replace(/<[^>]+>/g, "").replace(/ـ/g, "");
       var isNum = /^\s*العدد\s*:/.test(t), isDate = /^\s*التاريخ\s*:/.test(t);
       if(!isNum && !isDate) return p;
-      return p.replace(/<w:t([^>]*)>([^<]*)<\/w:t>/g, function(m, attrs, txt){
-        var s = txt.replace(/[0-9٠-٩]+/g, function(d){
-          return (isDate && d === "2026") ? d : "";
+      if(isNum){
+        return p.replace(/<w:t([^>]*)>([^<]*)<\/w:t>/g, function(mm, attrs, txt){
+          return "<w:t" + attrs + ">" + txt.replace(/[0-9٠-٩]+/g, "") + "</w:t>";
         });
-        return "<w:t" + attrs + ">" + s + "</w:t>";
+      }
+      /* التاريخ يبقى «/ / 2026»: السنة مقسمة على runs في القالب
+         («202» + «6») فلا يكفي إبقاء عقدة تساوي 2026 — نمسح كل
+         الأرقام ونكتب 2026 في آخر عقدة كانت تحمل أرقاماً */
+      var nodes = [];
+      var q = p.replace(/<w:t([^>]*)>([^<]*)<\/w:t>/g, function(mm, attrs, txt){
+        nodes.push({ attrs: attrs, txt: txt });
+        return "<w:t" + attrs + ">\u0001" + (nodes.length - 1) + "\u0002</w:t>";
+      });
+      var lastDigit = -1;
+      nodes.forEach(function(n, idx){ if(/[0-9٠-٩]/.test(n.txt)) lastDigit = idx; });
+      nodes.forEach(function(n, idx){
+        n.txt = n.txt.replace(/[0-9٠-٩]+/g, "");
+        if(idx === lastDigit) n.txt += "2026";
+      });
+      if(lastDigit === -1 && nodes.length) nodes[nodes.length - 1].txt += "2026";
+      return q.replace(/<w:t([^>]*)>\u0001(\d+)\u0002<\/w:t>/g, function(mm, attrs, idx){
+        return "<w:t" + attrs + ">" + nodes[+idx].txt + "</w:t>";
       });
     });
   }
@@ -4116,7 +4188,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function fillNumlineXml(xml, numText, dateIso){
     var out = String(xml || "");
     if(!numText || out.indexOf("ش ط") === -1) return out;
-    var num = xmlEsc(numText);
+    var num = xmlEsc(String(numText).replace(/(\d)\//g, "$1\u200F/"));
     out = out.replace(/<w:t([^>]*)>ش ط\s*<\/w:t>/, function(m, attrs){
       return "<w:t" + attrs + ">" + num + "</w:t>";
     });
@@ -4237,28 +4309,15 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       });
     }).catch(function(){ return fallback(); });
   }
-  /* خط موحّد للكتاب كله — القوالب الرسمية تخلط Times وTraditional Arabic
-     وArial فتبدو القيم المعبأة مختلفة عن باقي النص. نوحّد كل rFonts على
-     خط واحد في المستند والأنماط والترويسات والتذييلات قبل التوليد، مع
-     بقاء الأحجام والعريض كما صممها القالب. */
-  var UNIFORM_FONT = "Times New Roman";
+  /* خطوط القالب الأصلية تبقى كما هي لكل فقرة (AbdoMaster-DemiBold
+     للترويسة العربية وTraditional Arabic وPT Bold Heading لسطر إلى
+     والتحية والتوقيعين وGE SS Two Bold للتذييل وبقية الفقرات خطوطها
+     من القالب نفسه) — لا استبدال لأي خط عند التوليد */
   function normalizeFontsXml(xml){
-    var tag = '<w:rFonts w:ascii="' + UNIFORM_FONT + '" w:hAnsi="' + UNIFORM_FONT + '" w:cs="' + UNIFORM_FONT + '" w:hint="cs"/>';
-    return String(xml || "")
-      .replace(/<w:rFonts(?:\s[^>]*)?\/>/g, tag)
-      .replace(/<w:rFonts(?:\s[^>]*)?>[\s\S]*?<\/w:rFonts>/g, tag);
+    return String(xml || "");
   }
   function normalizeZipFonts(zip){
-    var names = ["word/document.xml", "word/styles.xml"];
-    /* الترويسات المستنسخة لكل كتاب (headerOut) مبنية أصلاً من ترويسات
-       موحّدة الخط في assembleDocx فلا تُعاد معالجتها — هذا يوفر مسح
-       مئات الملفات في الدفعات الكبيرة */
-    zip.file(/word\/(?:header\d+|footer[^/]*)\.xml/).forEach(function(f){ names.push(f.name); });
-    return Promise.all(names.map(function(n){
-      var f = zip.file(n);
-      if(!f) return Promise.resolve();
-      return f.async("string").then(function(x){ zip.file(n, normalizeFontsXml(x)); });
-    })).then(function(){ return zip; });
+    return Promise.resolve(zip);
   }
   function downloadDocx(list, filename){
     if(!window.JSZip) return Promise.reject(new Error("jszip-missing"));
