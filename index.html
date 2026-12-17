@@ -1866,7 +1866,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     return r;
   }
   var SIGNER = "م.م. حسن يوسف هاشم";
-  var SIGNER_ROLE = "مدير قسم الشؤون والتسجيل";
+  var SIGNER_ROLE = "مدير قسم الشؤون";
   /* قالبا علي الجديدان للوثيقة والتأييد (2026-12-14): توقيعان — العميد
      ومعاون العميد للشؤون الادارية في الكتابين */
   var DOC_SIGNERS = [
@@ -2518,6 +2518,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         templatesList = sortTemplates(snap.docs.map(function(d){
           var x = d.data() || {}; x.id = d.id; return x;
         }));
+        /* إلغاء أي قالب وثيقة ثانٍ (علي 2026-12-17): قالب طلب الوثيقة
+           المعتمد وحده يبقى، والمرفوعة من نوع وثيقة لا تظهر ولا تُستخدم */
+        templatesList = templatesList.filter(function(x){
+          return !(tplKind(x) === "doc" && BUILTIN_IDS.indexOf(x.id) === -1);
+        });
         /* تعبئة خلفية لمرة واحدة: مستندات رسمية قديمة بلا kind/genderScope
            تأخذ قيم القالب الرسمي المطابق، وصيغة الدراسة تُزامَن مع القيمة
            الرسمية (وثيقة المذكر صارت «الصباحية» مع توحيد التصميم) —
@@ -3519,6 +3524,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     });
     return h;
   }
+  /* توقيع قالب طلب الوثيقة المعتمد: م.م. حسن يوسف هاشم / مدير قسم
+     الشؤون وتاريخه الفارغ — بلا عميد (علي 2026-12-17) */
+  function docSignOldHTML(){
+    return '<p class="respect">وتفضلوا بقبول وافر الاحترام.</p>' +
+      '<div class="sign"><div class="name">' + SIGNER + '</div>' +
+      '<div class="role">' + SIGNER_ROLE + '</div>' +
+      '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
+  }
   function letterHTML(r){
     var female = r.gender === "female";
     var studentWord = female ? "الطالبة" : (r.gender === "male" ? "الطالب" : "الطالب/ة");
@@ -3530,13 +3543,13 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(!isCertL){
       /* كلمة الدراسة في الكتاب الموحد «الصباحية/المسائية» للجميع كما في صياغة حسن */
       var studyWord = (r.study || "").indexOf("مسائ") !== -1 ? "المسائية" : "الصباحية";
-      /* الوثيقة بقالب علي الجديد (2026-12-14): صيغة «الطالب/ة» المحايدة
-         للجنسين وتوقيعا العميد ومعاون العميد للشؤون الادارية */
-      var docSign = docSignHTML();
+      /* الوثيقة بالقالب المعتمد القديم (علي 2026-12-17): صيغة
+         «الطالب/ة» المحايدة للجنسين وتوقيع م.م. حسن يوسف هاشم */
+      var docSign = docSignOldHTML();
       var body =
         '<p class="to-line">الى/ ' + fill(r.dest, "اسم المدرسة / الإعدادية", "dest") + '</p>' +
         '<p class="subj-line">م/ وثيقة الدراسة الاعدادية <bdi>(الاصلية)</bdi></p>' +
-        '<p class="greet">تحية طيبة..</p>' +
+        '<p class="greet">تحية طيبة.</p>' +
         '<p class="body-text" dir="rtl">نظراً لقبول الطالب/ة <bdi>(' + fill(r.name, "الاسم الكامل", "name") + ')</bdi> في كليتنا / قسم ' +
           fill(r.dept, "القسم", "dept") + ' / الدراسة ' + fill(studyWord, "صباحية/مسائية", "study") +
           ' / للسنة الدراسية <bdi dir="ltr">' + YEAR + '</bdi>، راجين تزويدنا بالوثيقة الدراسية الاعدادية <bdi>(الاصلية)</bdi> للطالب/ة اعلاه وذلك لإكمال متطلبات التسجيل.</p>';
@@ -3717,22 +3730,24 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var gender = (r && r.gender) || (certTpl ? "male" : "");
     /* تحويلات الجنس تعتمد على القالب والجنس فقط — تُحسب مرة واحدة لكل
        قالب وجنس وتُعاد لكل الكتب بدل إعادة مسح النص كاملاً لكل كتاب */
-    var cacheKey = (t && t.id ? t.id : "") + "|" + gender;
-    var out = genderXmlCache[cacheKey];
-    if(out == null){ out = applyGenderWording(xml, gender); genderXmlCache[cacheKey] = out; }
     var raw = requestTokenValues(r, t);
     var values = {};
     for(var k in raw) values[k] = xmlEsc(raw[k]);
+    if(!certTpl && (!t || t.kind === "doc")){
+      /* قالب طلب الوثيقة المعتمد (علي 2026-12-17) حرفياً كما هو:
+         تعبئة الحقول المتغيرة فقط — بلا تحويل جنس ولا إعادة تصميم
+         ولا توقيع عميد؛ التوقيع م.م. حسن يوسف هاشم داخل القالب نفسه */
+      return fillMergeFields(xml, values);
+    }
+    var cacheKey = (t && t.id ? t.id : "") + "|" + gender;
+    var out = genderXmlCache[cacheKey];
+    if(out == null){ out = applyGenderWording(xml, gender); genderXmlCache[cacheKey] = out; }
     out = fillMergeFields(out, values);
     if(certTpl){
       /* التأييد بقالب علي الجديد بتوقيعَي العميد والمعاون — لا
          normalizeSignerXml حتى لا يرجع التوقيع لحسن يوسف هاشم */
       out = applyNewCertTemplateXml(out, gender);
       out = applyTwoSignersXml(out);
-    } else if(!t || t.kind === "doc"){
-      /* كتاب الوثيقة بقالب علي الجديد — لا normalizeSignerXml حتى لا
-         يستبدل توقيع العميد بتوقيع التأييد */
-      out = applyNewDocTemplateXml(out);
     } else {
       out = normalizeSignerXml(out);
     }
