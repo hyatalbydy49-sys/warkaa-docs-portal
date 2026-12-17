@@ -1702,6 +1702,16 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     "هـ": [6,11,34,41,43,48,63,67,74,76,78,80,81,88,108,111,113,127,130,132,136,152,162,164,166,168,169,170,171,173,175,176,184,185,187,190,192,194,197,199,209,213],
     "م": [8,9,15,17,22,25,27,28,33,34,35,37,41,45,49]
   };
+  /* أرقام الكتب المعاد بناؤها (14 رقماً، حجز علي 2026-12-17): محجوزة
+     نهائياً ولا تُسند لأي طالب جديد سواء الكتب المعاد بناؤها موجودة
+     داخل النظام أو ورقية فقط، حتى لا يتكرر الصادر. القابل للملء من
+     الفراغات يصير 188 رقماً بدل 202. */
+  var RESERVED_OUTGOING = {
+    "ع": [3,62],
+    "ك": [11,146,183,184],
+    "ن": [13,15],
+    "هـ": [43,63,67,80,169,170]
+  };
   /* طلب تأييد قديم قد لا يحمل type لكن قالبه taeed — يعامل تأييداً بكل
      المسارات حتى لا يُسند له صادر ولا يطبع برقم */
   function isCertReq(r){ return !!r && (r.type === "cert" || r.templateId === "taeed"); }
@@ -1727,7 +1737,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function nextOutgoingSeq(L, state){
     if(!state.used[L]) state.used[L] = {};
     var gaps = (DESTROYED_OUTGOING[L] || []).slice().sort(function(a,b){ return a - b; });
+    var reserved = RESERVED_OUTGOING[L] || [];
     for(var i = 0; i < gaps.length; i++){
+      if(reserved.indexOf(gaps[i]) !== -1) continue;
       if(!state.used[L][gaps[i]]){
         state.used[L][gaps[i]] = true;
         if(gaps[i] > (state.max[L] || 0)) state.max[L] = gaps[i];
