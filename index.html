@@ -1376,6 +1376,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
               <p class="range-info" id="rangeInfo">أدخل رقمي البداية والنهاية كما يظهران في عمود «رقم الطلب» بالجدول أسفله — يقبل الصيغتين: WU-1007 أو 1007 فقط.</p>
             </div>
 
+            <div class="batch-section">
+              <span class="batch-sec-title">تصدير سجل التدقيق <small>— رقم الطلب والقسم ووقت التقديم والحالة ورقم الصادر وتاريخه، بدون أسماء</small></span>
+              <div class="quick-row">
+                <button type="button" class="btn btn-gold" onclick="exportAuditCsv()">تصدير سجل التدقيق CSV</button>
+                <span class="quick-info">يصدّر كل الطلبات الظاهرة عندك حالياً لملف يفتح بالإكسل، حتى تنطابق أرقام الصادر مع قائمة الفراغات والمحجوزة.</span>
+              </div>
+            </div>
+
             <div class="batch-bar">
               <label for="batchSize">أو بالتحديد اليدوي — حجم الدفعة:</label>
               <select id="batchSize">
@@ -1952,6 +1960,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       /* مرحلة الوثيقة قيمة قاعدة بيانات فقط (انظر payloadBase) — لا تُعرض */
       stage: oldType === "cert" ? String(d.stage || "").replace(/^\s*المرحلة\s+/, "") : "",
       date: d.date || "",
+      createdAt: (d.createdAt && d.createdAt.toDate) ? d.createdAt.toDate().toISOString()
+        : (typeof d.createdAt === "string" ? d.createdAt : ""),
       status: d.status || "new",
       outgoing: d.outgoing || "",
       outgoingDate: d.outgoingDate || "",
@@ -5544,6 +5554,41 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       ? "المتوفر حالياً بفلتر الدراسة هذا: " + all.length + " طلب — من " + (all.length ? all[0].id : "—") + " إلى " + (all.length ? all[all.length-1].id : "—")
       : "";
   });
+
+  /* تصدير سجل تدقيق محدود (علي 2026-12-17): بلا أسماء طلبة — رقم
+     الطلب ونوعه وقسمه وحالته ووقت تقديمه ورقم الصادر وتاريخه فقط،
+     لمطابقة الفراغات والمحجوزة وتحديد سجلات الكتب المتلفة القديمة */
+  window.exportAuditCsv = function(){
+    var list = sortedByNum(visibleRequests());
+    if(!list.length){ toast("لا توجد طلبات ظاهرة لتصديرها"); return; }
+    function cell(v){
+      var s = String(v == null ? "" : v);
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    var rows = [["رقم الطلب","نوع الطلب","القسم","الحالة","وقت التقديم","رقم الصادر","تاريخ الصادر"]];
+    list.forEach(function(r){
+      rows.push([
+        r.id || "",
+        isCertReq(r) ? "تأييد" : "وثيقة",
+        r.dept || "",
+        r.status === "printed" ? "تمت الطباعة" : "جديد",
+        r.createdAt || r.date || "",
+        r.outgoing || "",
+        r.outgoingDate || ""
+      ]);
+    });
+    var csv = "\uFEFF" + rows.map(function(row){ return row.map(cell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "audit-" + todayStr(0) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    toast("تم تصدير سجل التدقيق — " + list.length + " طلباً");
+  };
 
   window.downloadBatch = function(){
     var size = parseInt($("batchSize").value, 10);
