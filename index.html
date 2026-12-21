@@ -1286,6 +1286,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           معاينة موقع الطلبة
         </button>
+        <button class="side-item" id="navAddHead" onclick="openAddHead(event)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          إضافة رئيس قسم
+        </button>
         <button class="side-item" id="navSettings" onclick="scrollSettings(event)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           إعدادات الموقع
@@ -1309,7 +1313,42 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           <h2 id="adminTitle">لوحة المعلومات</h2>
           <p>شعبة الشؤون والتسجيل · العام الدراسي 2026 / 2027</p>
         </div>
-        <span class="live-badge" style="margin-inline-start:auto"><span class="live-dot"></span> النظام يعمل</span>
+        <button type="button" class="btn btn-gold" id="addHeadBtn" style="margin-inline-start:auto;font-size:16px;padding:12px 22px" onclick="openAddHead()">＋ إضافة رئيس قسم</button>
+        <span class="live-badge"><span class="live-dot"></span> النظام يعمل</span>
+      </div>
+
+      <div class="card hidden" id="addHeadCard" style="border:2px solid var(--gold)">
+        <h3>إضافة حساب — موظف أو رئيس قسم</h3>
+        <p class="csub">اختر نوع الحساب أولاً: موظف أو رئيس قسم. لرئيس القسم اختر القسم واكتب كلمة سر من عندك ودوس إضافة — ويدخل برمز قسمه وكلمة السر هذه.</p>
+          <div class="field full" id="accountsZone">
+            <label for="acctType">نوع الحساب</label>
+            <div style="display:flex;gap:10px;margin:8px 0 12px;flex-wrap:wrap">
+              <button type="button" class="btn btn-navy" id="acctTypeHeadBtn" style="font-size:16px;padding:12px 24px" onclick="setAcctType('head')">رئيس قسم</button>
+              <button type="button" class="btn btn-ghost" id="acctTypeStaffBtn" style="font-size:16px;padding:12px 24px" onclick="setAcctType('staff')">موظف</button>
+            </div>
+            <select id="acctType" onchange="acctTypeChanged()">
+              <option value="head" selected>رئيس قسم</option>
+              <option value="staff">موظف</option>
+            </select>
+            <div id="acctHeadBox" style="margin-top:12px">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="acctHeadDept">القسم</label>
+                  <select id="acctHeadDept"></select>
+                </div>
+                <div class="field">
+                  <label for="acctHeadPass">كلمة سر رئيس القسم</label>
+                  <input type="password" id="acctHeadPass" autocomplete="new-password" placeholder="••••••••" />
+                </div>
+              </div>
+              <p class="field-note">رئيس القسم يدخل للموقع برمز قسمه فقط وكلمة السر هذه ويشوف طلبات تأييد قسمه بواجهة بسيطة: اسم الطالب وزر موافقة وزر رفض. إذا كان رئيس هذا القسم مضافاً قبلاً فلن تتغير كلمة سره من هنا.</p>
+              <button type="button" class="btn btn-navy" id="acctHeadAddBtn" onclick="addHeadAccount()">إضافة رئيس القسم</button>
+            </div>
+            <div id="acctStaffBox" class="hidden" style="margin-top:12px">
+              <p class="field-note" style="margin-top:0">حساب الموظف الحالي موجود أصلاً واسم المستخدم مالته <b dir="ltr">staff</b> ويدخل بيه وكلمة سره لنافذة التأييدات. كلمة سر الموظف ما تتغير من هنا.</p>
+            </div>
+            <div class="settings-alert" id="acctAlert" style="margin:12px 0 0"></div>
+          </div>
       </div>
 
       <div class="stats">
@@ -1597,31 +1636,6 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
               <span>طلب التأييد الجديد ينتظر موافقة رئيس قسم الطالب قبل تجهيزه وكل رئيس قسم يشوف طلبات قسمه فقط</span>
             </label>
             <p class="field-note">افتراضياً مطفي ولا يتغير أي شيء بتفعيله قبل إنشاء حسابات رؤساء الأقسام ونشر قواعد Firestore الجديدة. الطلبات القديمة تمشي مثل قبل والوثائق ما تتأثر.</p>
-          </div>
-          <div class="field full" id="accountsZone">
-            <label for="acctType">إضافة الحسابات</label>
-            <select id="acctType" onchange="acctTypeChanged()">
-              <option value="head" selected>رئيس قسم</option>
-              <option value="staff">موظف</option>
-            </select>
-            <div id="acctHeadBox" style="margin-top:12px">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="acctHeadDept">القسم</label>
-                  <select id="acctHeadDept"></select>
-                </div>
-                <div class="field">
-                  <label for="acctHeadPass">كلمة سر رئيس القسم</label>
-                  <input type="password" id="acctHeadPass" autocomplete="new-password" placeholder="••••••••" />
-                </div>
-              </div>
-              <p class="field-note">رئيس القسم يدخل للموقع برمز قسمه فقط وكلمة السر هذه ويشوف طلبات تأييد قسمه بواجهة بسيطة: اسم الطالب وزر موافقة وزر رفض. إذا كان رئيس هذا القسم مضافاً قبلاً فلن تتغير كلمة سره من هنا.</p>
-              <button type="button" class="btn btn-navy" id="acctHeadAddBtn" onclick="addHeadAccount()">إضافة رئيس القسم</button>
-            </div>
-            <div id="acctStaffBox" class="hidden" style="margin-top:12px">
-              <p class="field-note" style="margin-top:0">حساب الموظف الحالي موجود أصلاً واسم المستخدم مالته <b dir="ltr">staff</b> ويدخل بيه وكلمة سره لنافذة التأييدات. كلمة سر الموظف ما تتغير من هنا.</p>
-            </div>
-            <div class="settings-alert" id="acctAlert" style="margin:12px 0 0"></div>
           </div>
           <div class="field full">
             <label>صورة مبنى الكلية (قسم «عن الكلية»)</label>
@@ -2296,12 +2310,30 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     el.className = "settings-alert" + (kind ? " show " + kind : "");
     el.textContent = msg || "";
   }
+  window.setAcctType = function(t){
+    var sel = $("acctType"); if(sel) sel.value = t;
+    acctTypeChanged();
+  };
   window.acctTypeChanged = function(){
     var t = $("acctType") ? $("acctType").value : "head";
+    var hb2 = $("acctTypeHeadBtn"), sb2 = $("acctTypeStaffBtn");
+    if(hb2) hb2.className = "btn " + (t === "head" ? "btn-navy" : "btn-ghost");
+    if(sb2) sb2.className = "btn " + (t === "staff" ? "btn-navy" : "btn-ghost");
     var hb = $("acctHeadBox"), sb = $("acctStaffBox");
     if(hb) hb.classList.toggle("hidden", t !== "head");
     if(sb) sb.classList.toggle("hidden", t !== "staff");
     acctAlertShow("", "");
+  };
+  window.openAddHead = function(ev){
+    if(ev) ev.preventDefault();
+    if(currentRole !== "ali"){ toast("إضافة رئيس القسم للمدير فقط"); return; }
+    fillHeadDeptOptions();
+    var card = $("addHeadCard");
+    if(card){
+      card.classList.remove("hidden");
+      card.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+    var sel = $("acctHeadDept"); if(sel) sel.focus();
   };
   function fillHeadDeptOptions(){
     var sel = $("acctHeadDept"); if(!sel || sel.options.length) return;
@@ -4836,7 +4868,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var docs = staffSeesDocs();
     var hs = $("headSimple"); if(hs) hs.classList.toggle("hidden", !head);
     var shell = $("adminShell"); if(shell) shell.classList.toggle("hidden", head);
-    ["navTemplates","navSettings","navPreview","templatesZone","settingsZone"].forEach(function(id){
+    ["navTemplates","navSettings","navPreview","templatesZone","settingsZone","addHeadBtn","navAddHead","addHeadCard"].forEach(function(id){
       var el = $(id); if(el) el.classList.toggle("hidden", staff || head);
     });
     var bp = $("batchPanel");
