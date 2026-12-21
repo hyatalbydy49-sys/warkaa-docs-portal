@@ -1596,6 +1596,31 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             </label>
             <p class="field-note">افتراضياً مطفي ولا يتغير أي شيء بتفعيله قبل إنشاء حسابات رؤساء الأقسام ونشر قواعد Firestore الجديدة. الطلبات القديمة تمشي مثل قبل والوثائق ما تتأثر.</p>
           </div>
+          <div class="field full" id="accountsZone">
+            <label for="acctType">إضافة الحسابات</label>
+            <select id="acctType" onchange="acctTypeChanged()">
+              <option value="head" selected>رئيس قسم</option>
+              <option value="staff">موظف</option>
+            </select>
+            <div id="acctHeadBox" style="margin-top:12px">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="acctHeadDept">القسم</label>
+                  <select id="acctHeadDept"></select>
+                </div>
+                <div class="field">
+                  <label for="acctHeadPass">كلمة سر رئيس القسم</label>
+                  <input type="password" id="acctHeadPass" autocomplete="new-password" placeholder="••••••••" />
+                </div>
+              </div>
+              <p class="field-note">رئيس القسم يدخل للموقع برمز قسمه فقط وكلمة السر هذه ويشوف طلبات تأييد قسمه بواجهة بسيطة: اسم الطالب وزر موافقة وزر رفض. إذا كان رئيس هذا القسم مضافاً قبلاً فلن تتغير كلمة سره من هنا.</p>
+              <button type="button" class="btn btn-navy" id="acctHeadAddBtn" onclick="addHeadAccount()">إضافة رئيس القسم</button>
+            </div>
+            <div id="acctStaffBox" class="hidden" style="margin-top:12px">
+              <p class="field-note" style="margin-top:0">حساب الموظف الحالي موجود أصلاً واسم المستخدم مالته <b dir="ltr">staff</b> ويدخل بيه وكلمة سره لنافذة التأييدات. كلمة سر الموظف ما تتغير من هنا.</p>
+            </div>
+            <div class="settings-alert" id="acctAlert" style="margin:12px 0 0"></div>
+          </div>
           <div class="field full">
             <label>صورة مبنى الكلية (قسم «عن الكلية»)</label>
             <div class="settings-photo">
@@ -2261,6 +2286,74 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   };
   var currentDept = "";
   function isHeadRole(){ return currentRole === "head"; }
+  /* إضافة الحسابات من الإعدادات (علي 2026-12-21): المدير نفسه يضيف
+     رئيس القسم باختيار قسمه وكلمة سر فقط. الإنشاء بتطبيق Firebase
+     ثانوي حتى ما تتبدل جلسة المدير ولا يطلع من حسابه. */
+  function acctAlertShow(kind, msg){
+    var el = $("acctAlert"); if(!el) return;
+    el.className = "settings-alert" + (kind ? " show " + kind : "");
+    el.textContent = msg || "";
+  }
+  window.acctTypeChanged = function(){
+    var t = $("acctType") ? $("acctType").value : "head";
+    var hb = $("acctHeadBox"), sb = $("acctStaffBox");
+    if(hb) hb.classList.toggle("hidden", t !== "head");
+    if(sb) sb.classList.toggle("hidden", t !== "staff");
+    acctAlertShow("", "");
+  };
+  function fillHeadDeptOptions(){
+    var sel = $("acctHeadDept"); if(!sel || sel.options.length) return;
+    for(var code in HEAD_ACCOUNTS){
+      var o = document.createElement("option");
+      o.value = code;
+      o.textContent = HEAD_ACCOUNTS[code].dept + " (" + code + ")";
+      sel.appendChild(o);
+    }
+  }
+  window.addHeadAccount = function(){
+    if(currentRole !== "ali"){ acctAlertShow("err", "إضافة الحسابات للمدير فقط."); return; }
+    fillHeadDeptOptions();
+    var code = $("acctHeadDept") ? $("acctHeadDept").value : "";
+    var acct = HEAD_ACCOUNTS[code];
+    var pass = $("acctHeadPass") ? $("acctHeadPass").value : "";
+    if(!acct){ acctAlertShow("err", "اختر القسم أولاً."); return; }
+    if(!pass || pass.length < 6){ acctAlertShow("err", "كلمة السر لازم تكون 6 أحرف على الأقل."); return; }
+    if(!window.firebase || !firebase.auth){ acctAlertShow("err", DB_ERR_MSG); return; }
+    var btn = $("acctHeadAddBtn");
+    if(btn){ btn.disabled = true; btn.style.opacity = ".65"; }
+    acctAlertShow("", "");
+    var secondary = null;
+    try{
+      secondary = firebase.apps.filter(function(a){ return a.name === "acctCreator"; })[0]
+        || firebase.initializeApp(firebaseConfig, "acctCreator");
+    }catch(e){ secondary = null; }
+    if(!secondary){
+      if(btn){ btn.disabled = false; btn.style.opacity = ""; }
+      acctAlertShow("err", DB_ERR_MSG); return;
+    }
+    var sAuth = secondary.auth();
+    sAuth.createUserWithEmailAndPassword(acct.email, pass).then(function(){
+      return sAuth.signOut().catch(function(){});
+    }).then(function(){
+      if($("acctHeadPass")) $("acctHeadPass").value = "";
+      acctAlertShow("ok", "انضاف رئيس قسم " + acct.dept + " — يدخل للموقع برمز " + code + " وكلمة السر اللي اخترتها له.");
+      toast("انضاف رئيس قسم " + acct.dept);
+    }).catch(function(err){
+      var c = String((err && err.code) || "");
+      if(c === "auth/email-already-in-use"){
+        acctAlertShow("err", "رئيس قسم " + acct.dept + " مضاف قبلاً — كلمة سره ما تتغير من هنا ويدخل برمز " + code + " وكلمة سره الحالية.");
+      } else if(c === "auth/weak-password"){
+        acctAlertShow("err", "كلمة السر ضعيفة — اختر كلمة سر أقوى من 6 أحرف على الأقل.");
+      } else if(c === "auth/operation-not-allowed"){
+        acctAlertShow("err", "إنشاء الحسابات بالإيميل وكلمة السر غير مفعّل بالمشروع — فعّله من Firebase Console ثم Authentication.");
+      } else {
+        acctAlertShow("err", "تعذّرت إضافة رئيس القسم — تحقق من الاتصال وحاول مجدداً.");
+      }
+      try{ sAuth.signOut().catch(function(){}); }catch(e){}
+    }).then(function(){
+      if(btn){ btn.disabled = false; btn.style.opacity = ""; }
+    });
+  };
   function headApprovalOn(){ return !!(siteSettings && siteSettings.headApproval === true); }
   /* تأييد محجوب عن التجهيز: منتظر موافقة رئيس القسم أو مرفوض منه.
      بلا headStatus يعني طلب قديم معفى يمشي مثل قبل. */
@@ -2528,6 +2621,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     pv.src = pendingPhoto || currentSettings().buildingImage || originalAboutPhoto || "";
   }
   function fillSettingsForm(){
+    fillHeadDeptOptions();
     var s = currentSettings();
     var set = function(id, v){ var el = $(id); if(el) el.value = v; };
     set("setCollegeName", s.collegeName);
