@@ -4100,6 +4100,23 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       return "other";
     }
     paras.forEach(function(pt){ pt.kind = pKind(pt.xml); });
+    /* تعويض طول المتن والجهة بالتأييد (علي 2026-12-21): «نسخة منه إلى»
+       كانت تصعد من يقصر المتن — فراغات قبل العميد تزيد وتنقص بعدد
+       الأسطر المقدرة حتى تبقى التوقيعان ونسخة منه بمكانهما أسفل
+       الصفحة مهما طال الاسم أو الجهة أو قصرا */
+    var certExtra = 0;
+    if(kind === "cert"){
+      var bodyLen = 0, toLen = 0;
+      paras.forEach(function(pt){
+        if(pt.kind === "body") bodyLen = pText(pt.xml).trim().length;
+        if(pt.kind === "to") toLen = pText(pt.xml).trim().length;
+      });
+      var bodyLines = Math.max(1, Math.ceil(bodyLen / 88));
+      var toLines = Math.max(1, Math.ceil(toLen / 42));
+      certExtra = (3 - bodyLines) + (1 - toLines);
+      if(certExtra > 2) certExtra = 2;
+      if(certExtra < -2) certExtra = -2;
+    }
     var emptyTpl = null;
     paras.forEach(function(pt){ if(!emptyTpl && pt.kind === "empty") emptyTpl = pt.xml; });
     if(!emptyTpl) emptyTpl = '<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:p>';
@@ -4117,7 +4134,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
          أسفل الكتاب و«نسخة منه إلى» بالقاعدة أسفل الصفحة — فراغات
          أكثر قبل العميد وقبل نسخة منه، وخط 14 يترك مكاناً بصفحة وحدة */
       if(key === "body>respect") return kind === "doc" ? 1 : 2;
-      if(key === "respect>deanName") return kind === "doc" ? 1 : 5;
+      if(key === "respect>deanName") return kind === "doc" ? 1 : Math.max(3, 5 + certExtra);
       if(key === "signDate>asstName") return 1;
       if(key === "signDate>copies") return kind === "doc" ? 0 : 3;
       if(prev === "to" || prev === "deanName" || prev === "deanRole" ||
