@@ -4156,11 +4156,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     /* مقاسات قالب علي حرفياً: إلى/موضوع 20pt والمتن 16pt والاحترام
        22pt — قالب المستودع أكبر (22/18/20) فيدفع الكتاب لصفحة ثانية */
     function fixKindSize(px, pkind){
-      /* خط كتاب التأييد كله حجم 14 (علي 2026-12-21) عدا «نسخة منه»
-         تبقى 10 كما القالب، والوثيقة تبقى بمقاسات قالبها */
+      /* قياسات كتاب التأييد من ملف علي نفسه (2026-12-21): إلى والموضوع
+         20 والمتن 16 والتحية 14 والاحترام 18 والتوقيعان 14 ونسخة منه
+         10 — والوثيقة تبقى بمقاسات قالبها */
       var target = kind === "cert" ?
-                     (pkind === "to" || pkind === "subj" || pkind === "body" ||
-                      pkind === "greet" || pkind === "respect" ? "28" : null) :
+                     (pkind === "to" || pkind === "subj" ? "40" :
+                      pkind === "body" ? "32" :
+                      pkind === "greet" ? "28" :
+                      pkind === "respect" ? "36" : null) :
                    pkind === "to" || pkind === "subj" ? "40" :
                    pkind === "body" || pkind === "greet" ? "32" : pkind === "respect" ? "44" : null;
       if(!target) return px;
