@@ -772,6 +772,38 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   .toast.show{opacity:1;transform:translateX(50%) translateY(0)}
 
+
+  /* ===== صفحة رئيس القسم المبسطة (علي 2026-12-21): اسم وصورة وزرا
+     موافقة ورفض فقط بدون لوحة وجداول وفلاتر تدوخ رؤساء الأقسام ===== */
+  .head-simple{max-width:760px;margin:0 auto;padding:26px 16px 60px}
+  .hs-head{background:var(--navy);color:#fff;border-radius:var(--radius);padding:22px 20px;text-align:center;box-shadow:var(--shadow-lg)}
+  .hs-head h2{margin:0 0 6px;font-size:clamp(22px,5vw,30px);font-weight:900;line-height:1.5}
+  .hs-count{font-size:clamp(19px,4.5vw,25px);font-weight:900;color:var(--gold);margin:0 0 16px}
+  .hs-logout{background:transparent;border:2px solid #8fa9c4;color:#fff;font-weight:800;font-size:16px;padding:10px 26px;border-radius:12px;cursor:pointer;min-height:52px}
+  .hs-logout:hover{border-color:var(--gold);color:var(--gold)}
+  .hs-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 18px;margin-top:18px;text-align:center}
+  .hs-photo{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:block;margin:0 auto 14px;background:var(--ivory)}
+  .hs-photo-ph{width:120px;height:120px;border-radius:50%;border:3px solid var(--gold);background:var(--navy);color:var(--gold);font-size:52px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+  .hs-name{font-size:clamp(23px,5.5vw,30px);font-weight:900;color:var(--navy);line-height:1.5;margin:0 0 6px}
+  @media (prefers-color-scheme: dark){ .hs-name{color:#e8eff6} }
+  .hs-meta{font-size:16.5px;font-weight:700;color:var(--muted);margin:0 0 4px}
+  .hs-dest{font-size:16.5px;font-weight:800;color:var(--ink);margin:0 0 16px}
+  .hs-btns{display:flex;gap:14px;margin-top:8px}
+  .hs-btn{flex:1;border:none;border-radius:14px;color:#fff;font-size:22px;font-weight:900;padding:18px 10px;min-height:68px;cursor:pointer}
+  .hs-btn:active{transform:scale(.98)}
+  .hs-approve{background:#1e7d32}
+  .hs-approve:hover{background:#166528}
+  .hs-reject{background:var(--danger)}
+  .hs-reject:hover{background:#96291f}
+  .hs-empty{background:var(--paper);border:1px dashed var(--line-2);border-radius:var(--radius);padding:44px 18px;margin-top:18px;text-align:center;font-size:21px;font-weight:900;color:var(--muted)}
+  .hs-decided-title{font-size:19px;font-weight:900;color:var(--muted);margin:34px 4px 10px}
+  .hs-decided{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;opacity:.85}
+  .hs-decided .hs-dname{font-size:18px;font-weight:800;flex:1;min-width:160px}
+  .hs-badge{font-size:15px;font-weight:900;padding:6px 16px;border-radius:999px}
+  .hs-badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .hs-badge.no{background:var(--danger-bg);color:var(--danger)}
+  .hs-reason{width:100%;font-size:15px;font-weight:700;color:var(--muted)}
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
     .reveal{opacity:1;transform:none}
@@ -1210,7 +1242,20 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
 
 <!-- ================= ADMIN VIEW ================= -->
 <div id="viewAdmin" class="hidden">
-  <div class="admin-shell">
+  <!-- صفحة رئيس القسم المبسطة: عنوان وعدد وبطاقات موافقة ورفض فقط -->
+  <div id="headSimple" class="head-simple hidden">
+    <div class="hs-head">
+      <h2 id="headSimpleTitle">طلبات التأييد</h2>
+      <p class="hs-count" id="headSimpleCount"></p>
+      <button type="button" class="hs-logout" onclick="doLogout()">تسجيل الخروج</button>
+    </div>
+    <div id="headPendingList"></div>
+    <div id="headDecidedWrap" class="hidden">
+      <h3 class="hs-decided-title">طلبات حسمتها</h3>
+      <div id="headDecidedList"></div>
+    </div>
+  </div>
+  <div class="admin-shell" id="adminShell">
     <aside class="sidebar">
       <div class="side-brand">
         <img class="logo-img" data-logo alt="شعار كلية الوركاء الجامعة" />
@@ -2182,7 +2227,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       headNote: d.headNote || "",
       headBy: d.headBy || "",
       headAt: (d.headAt && d.headAt.toDate) ? d.headAt.toDate().toISOString()
-        : (typeof d.headAt === "string" ? d.headAt : "")
+        : (typeof d.headAt === "string" ? d.headAt : ""),
+      /* صورة الطالب لصفحة رئيس القسم: الرفع مرحلة لاحقة بقرار علي
+         2026-12-21 والمكان جاهز من هسه */
+      photo: typeof d.photo === "string" ? d.photo : ""
     };
     fixDeptName(r);
     r.department = r.dept;
@@ -2278,7 +2326,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var msg = dbErrorMessage(err);
     renderFeedError(msg);
     if(!$("viewAdmin").classList.contains("hidden")){
-      $("reqTableBody").innerHTML = '<tr class="empty-row"><td colspan="9">' + msg + '</td></tr>';
+      if(isHeadRole()){
+        var hp = $("headPendingList");
+        if(hp) hp.innerHTML = '<div class="hs-empty">' + msg + '</div>';
+      } else {
+        $("reqTableBody").innerHTML = '<tr class="empty-row"><td colspan="9">' + msg + '</td></tr>';
+      }
     }
     if(!dbErrorShown){ dbErrorShown = true; toast(msg); }
   }
@@ -4686,6 +4739,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var staff = isStaffRole();
     var head = isHeadRole();
     var docs = staffSeesDocs();
+    var hs = $("headSimple"); if(hs) hs.classList.toggle("hidden", !head);
+    var shell = $("adminShell"); if(shell) shell.classList.toggle("hidden", head);
     ["navTemplates","navSettings","navPreview","templatesZone","settingsZone"].forEach(function(id){
       var el = $(id); if(el) el.classList.toggle("hidden", staff || head);
     });
@@ -5587,6 +5642,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       '<span class="ftime">' + esc(timeLabel) + '</span>';
   }
   function renderFeed(){
+    if(isHeadRole()) return;
     var list = $("adminFeedList");
     if(!list) return;
     var feedRows = feedRequests.filter(feedVisible);
@@ -5630,7 +5686,98 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       return true;
     });
   }
+  /* ---------- صفحة رئيس القسم المبسطة (علي 2026-12-21) ----------
+     رؤساء الأقسام مو كلهم يعرفون يشتغلون على المواقع فصفحتهم بس
+     اسم الطالب وصورته وزر موافقة وزر رفض بدون أي شي ثاني. الطلبات
+     القديمة بلا headStatus معفاة فما تظهر عنده أصلاً. */
+  function splitHeadRequests(list){
+    var pending = [], decided = [];
+    (list || []).forEach(function(r){
+      if(r.headStatus === "pending") pending.push(r);
+      else if(r.headStatus === "approved" || r.headStatus === "rejected") decided.push(r);
+    });
+    pending.sort(function(a, b){ return reqNum(a) - reqNum(b); });
+    decided.sort(function(a, b){ return reqNum(b) - reqNum(a); });
+    return { pending: pending, decided: decided };
+  }
+  function headPhotoHtml(r){
+    var p = (r && typeof r.photo === "string") ? r.photo : "";
+    if(/^data:image\/(png|jpe?g|webp|gif);base64,/.test(p) && p.length <= 2000000){
+      return '<img class="hs-photo" src="' + esc(p) + '" alt="صورة الطالب" />';
+    }
+    var initial = String((r && r.name) || "").trim().charAt(0) || "؟";
+    return '<div class="hs-photo-ph" aria-hidden="true">' + esc(initial) + '</div>';
+  }
+  function headCardHtml(r){
+    var meta = [];
+    if(r.stage) meta.push("المرحلة " + r.stage);
+    if(r.study) meta.push(r.study);
+    if(r.date) meta.push("تاريخ التقديم " + fmtDate(r.date));
+    return '<div class="hs-card">' + headPhotoHtml(r) +
+      '<p class="hs-name">' + esc(r.name) + '</p>' +
+      (meta.length ? '<p class="hs-meta">' + esc(meta.join(" · ")) + '</p>' : '') +
+      (r.dest ? '<p class="hs-dest">جهة التأييد: ' + esc(r.dest) + '</p>' : '') +
+      '<div class="hs-btns">' +
+      '<button type="button" class="hs-btn hs-approve" data-act="headApprove" data-id="' + esc(r.id) + '">موافقة</button>' +
+      '<button type="button" class="hs-btn hs-reject" data-act="headReject" data-id="' + esc(r.id) + '">رفض</button>' +
+      '</div></div>';
+  }
+  function headDecidedHtml(r){
+    var ok = r.headStatus === "approved";
+    return '<div class="hs-decided"><span class="hs-dname">' + esc(r.name) + '</span>' +
+      '<span class="hs-badge ' + (ok ? "ok" : "no") + '">' + (ok ? "موافق عليه" : "مرفوض") + '</span>' +
+      (!ok && r.headNote ? '<span class="hs-reason">سبب الرفض: ' + esc(r.headNote) + '</span>' : '') +
+      '</div>';
+  }
+  function renderHeadSimple(){
+    if(!isHeadRole()) return;
+    var parts = splitHeadRequests(visibleRequests());
+    $("headSimpleTitle").textContent = "طلبات تأييد قسم " + currentDept;
+    $("headSimpleCount").textContent = parts.pending.length
+      ? "بانتظار موافقتك: " + parts.pending.length + " طلب"
+      : "ما عندك طلبات منتظرة";
+    $("headPendingList").innerHTML = parts.pending.length
+      ? parts.pending.map(headCardHtml).join("")
+      : '<div class="hs-empty">لا توجد طلبات بانتظار موافقتك</div>';
+    $("headDecidedWrap").classList.toggle("hidden", !parts.decided.length);
+    $("headDecidedList").innerHTML = parts.decided.map(headDecidedHtml).join("");
+  }
+  /* قرار رئيس القسم أو اعتماد المدير البديل: نفس منطق أزرار الجدول
+     بالضبط ويستعمل من الصفحة المبسطة ومن لوحة المدير */
+  function headDecide(req, id, act){
+    if(!db){ toast(DB_ERR_MSG); return; }
+    if(req.type !== "cert"){ toast("موافقة رئيس القسم على التأييدات فقط"); return; }
+    if(isHeadRole() && req.dept !== currentDept){ toast("هذا الطلب مو من قسمك"); return; }
+    if(!isHeadRole() && currentRole !== "ali"){ toast("الموافقة لرئيس القسم أو المدير فقط"); return; }
+    if(act === "headApprove"){
+      db.collection("requests").doc(id).update({
+        headStatus: "approved", headNote: "",
+        headBy: currentRole === "ali" ? "manager" : currentDept,
+        headAt: new Date().toISOString()
+      }).then(function(){
+        toast("تمت الموافقة على طلب " + id + " — يقدر الموظفون يجهزون التأييد الآن");
+      }).catch(function(){ toast(DB_ERR_MSG); });
+    } else {
+      if(!isHeadRole()){ toast("الرفض لرئيس القسم فقط"); return; }
+      var reason = window.prompt("سبب الرفض اختياري ويظهر للطالب في التتبع إذا كتبته. اتركه فارغاً للرفض بدون سبب:", "");
+      if(reason === null) return;
+      db.collection("requests").doc(id).update({
+        headStatus: "rejected", headNote: String(reason || "").trim().slice(0, 200),
+        headBy: currentDept, headAt: new Date().toISOString()
+      }).then(function(){
+        toast("تم رفض طلب " + id + " — ما يجهز التأييد والطالب يشوف الرفض في التتبع");
+      }).catch(function(){ toast(DB_ERR_MSG); });
+    }
+  }
+  $("headSimple").addEventListener("click", function(ev){
+    var el = ev.target.closest("[data-act]");
+    if(!el) return;
+    var req = findReq(el.getAttribute("data-id"));
+    if(req) headDecide(req, req.id, el.getAttribute("data-act"));
+  });
   function renderDashboard(animateStats){
+    /* رئيس القسم صفحته المبسطة فقط ولا لوحة وجدول عنده */
+    if(isHeadRole()){ renderHeadSimple(); return; }
     var t = todayStr(0);
     var vis = visibleRequests();
     animateCount($("stTotal"), vis.length);
@@ -5755,32 +5902,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(act === "check"){ selected[id] = el.checked; updateSelectionUI(); return; }
     var req = findReq(id);
     if(!req) return;
-    if(act === "headApprove" || act === "headReject"){
-      if(!db){ toast(DB_ERR_MSG); return; }
-      if(req.type !== "cert"){ toast("موافقة رئيس القسم على التأييدات فقط"); return; }
-      if(isHeadRole() && req.dept !== currentDept){ toast("هذا الطلب مو من قسمك"); return; }
-      if(!isHeadRole() && currentRole !== "ali"){ toast("الموافقة لرئيس القسم أو المدير فقط"); return; }
-      if(act === "headApprove"){
-        db.collection("requests").doc(id).update({
-          headStatus: "approved", headNote: "",
-          headBy: currentRole === "ali" ? "manager" : currentDept,
-          headAt: new Date().toISOString()
-        }).then(function(){
-          toast("تمت الموافقة على طلب " + id + " — يقدر الموظفون يجهزون التأييد الآن");
-        }).catch(function(){ toast(DB_ERR_MSG); });
-      } else {
-        if(!isHeadRole()){ toast("الرفض لرئيس القسم فقط"); return; }
-        var reason = window.prompt("سبب الرفض اختياري ويظهر للطالب في التتبع إذا كتبته. اتركه فارغاً للرفض بدون سبب:", "");
-        if(reason === null) return;
-        db.collection("requests").doc(id).update({
-          headStatus: "rejected", headNote: String(reason || "").trim().slice(0, 200),
-          headBy: currentDept, headAt: new Date().toISOString()
-        }).then(function(){
-          toast("تم رفض طلب " + id + " — ما يجهز التأييد والطالب يشوف الرفض في التتبع");
-        }).catch(function(){ toast(DB_ERR_MSG); });
-      }
-      return;
-    }
+    if(act === "headApprove" || act === "headReject"){ headDecide(req, id, act); return; }
     if(isHeadRole()){ toast("نافذة رئيس القسم للموافقة والرفض فقط"); return; }
     if(act === "status"){
       if(!db){ toast(DB_ERR_MSG); return; }
