@@ -2071,6 +2071,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   var SIGNER = "م.م. حسن يوسف هاشم";
   var SIGNER_ROLE = "مدير قسم الشؤون";
+  /* لقب موقّع كتاب طلب الوثيقة (علي 2026-12-21): مدير التسجيل وشؤون
+     الطلبة — بالقالب نفسه وبمعاينة الطالب، والتأييد يبقى على SIGNER_ROLE */
+  var DOC_SIGNER_ROLE = "مدير التسجيل وشؤون الطلبة";
   /* قالبا علي الجديدان للوثيقة والتأييد (2026-12-14): توقيعان — العميد
      ومعاون العميد للشؤون الادارية في الكتابين */
   var DOC_SIGNERS = [
@@ -3736,7 +3739,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function docSignOldHTML(){
     return '<p class="respect">وتفضلوا بقبول وافر الاحترام.</p>' +
       '<div class="sign"><div class="name">' + SIGNER + '</div>' +
-      '<div class="role">' + SIGNER_ROLE + '</div>' +
+      '<div class="role">' + DOC_SIGNER_ROLE + '</div>' +
       '<div class="date">/&nbsp;&nbsp;&nbsp;&nbsp;/ 2026</div></div>';
   }
   function letterHTML(r){
@@ -4530,7 +4533,18 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
     });
   }
-  function docxError(){
+  /* مهلة قصوى لتجهيز الكتاب: لا يبقى الموظف ينتظر بلا رسالة إن علق
+     تحميل القالب أو الشبكة (علي 2026-12-21) */
+  function withDownloadTimeout(p){
+    return Promise.race([p, new Promise(function(_, reject){
+      setTimeout(function(){ reject(new Error("download-timeout")); }, 90000);
+    })]);
+  }
+  function docxError(err){
+    if(err && err.message === "download-timeout"){
+      toast("طال تجهيز الكتاب أكثر من المعتاد ولم ينزل ملف بعد — تحقق من اتصالك ثم حاول التنزيل مجدداً.");
+      return;
+    }
     toast("تعذّر تنزيل ملف الوورد — لم يتم العثور على قالب الكتاب أو تعذّرت قراءته. تحقق من القوالب في لوحة الإدارة ومن اتصالك ثم حاول مجدداً.");
   }
 
@@ -5617,7 +5631,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       if(isStaffRole() && req.type !== "cert"){ toast("حذف الوثائق خاص بالمدير فقط"); return; }
       openDelete(req);
     } else if(act === "print"){
-      downloadDocx([req], "كتاب-" + req.id + ".docx").then(function(){
+      if(el.disabled) return;
+      el.disabled = true;
+      toast("جارٍ تجهيز كتاب الطلب " + id + " للتنزيل…");
+      withDownloadTimeout(downloadDocx([req], "كتاب-" + req.id + ".docx")).then(function(){
         toast("تم تنزيل كتاب الطلب " + id + " — افتحه بالوورد واطبعه");
         if(req.status !== "printed" || (req._outNew && req._outNum)){
           if(db){
@@ -5629,7 +5646,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           }
           else toast(DB_ERR_MSG);
         }
-      }).catch(docxError);
+      }).catch(docxError).then(function(){ el.disabled = false; });
     } else if(act === "edit"){
       openEdit(req);
     }
@@ -5665,7 +5682,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     }).catch(function(){ toast(DB_ERR_MSG); });
   }
   function markPrintedAndDownload(list, filename, okMsg){
-    downloadDocx(list, filename).then(function(){
+    withDownloadTimeout(downloadDocx(list, filename)).then(function(){
       markPrintedRemote(list);
       toast(okMsg);
     }).catch(docxError);
