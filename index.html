@@ -780,6 +780,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   .head-simple{max-width:760px;margin:0 auto;padding:26px 16px 60px}
   .hs-head{background:var(--navy);color:#fff;border-radius:var(--radius);padding:22px 20px;text-align:center;box-shadow:var(--shadow-lg)}
   .hs-head h2{margin:0 0 6px;font-size:clamp(22px,5vw,30px);font-weight:900;line-height:1.5}
+  .hs-search{display:block;width:100%;max-width:520px;margin:16px auto 0;padding:14px 18px;border:0;border-radius:14px;font-size:18px;font-weight:700;text-align:center;background:#fff;color:#16233f}
   .hs-count{font-size:clamp(19px,4.5vw,25px);font-weight:900;color:var(--gold);margin:0 0 16px}
   .hs-logout{background:transparent;border:2px solid #8fa9c4;color:#fff;font-weight:800;font-size:16px;padding:10px 26px;border-radius:12px;cursor:pointer;min-height:52px}
   .hs-logout:hover{border-color:var(--gold);color:var(--gold)}
@@ -1250,6 +1251,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       <h2 id="headSimpleTitle">طلبات التأييد</h2>
       <p class="hs-count" id="headSimpleCount"></p>
       <button type="button" class="hs-logout" onclick="doLogout()">تسجيل الخروج</button>
+      <input type="search" id="headSearch" class="hs-search" placeholder="ابحث باسم الطالب" autocomplete="off" />
     </div>
     <div id="headPendingList"></div>
     <div id="headDecidedWrap" class="hidden">
@@ -4761,7 +4763,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     /* بوابة موافقة رئيس القسم (علي 2026-12-21): والميزة مفعلة لا ينزل
        تأييد منتظر موافقة رئيس القسم أو مرفوض منه لا فردي ولا دفعة
        والطلبات القديمة بلا headStatus معفاة */
-    if(headApprovalOn()){
+    /* المدير يطبع وينزل بأي وقت وافق رئيس القسم أو ما وافق
+       (علي 2026-12-22) والمنع يبقى على الموظفين فقط */
+    if(headApprovalOn() && currentRole !== "ali"){
       var headHeld = list.filter(headBlocked);
       if(headHeld.length){
         toast("توقف التنزيل: " + headHeld.length + " تأييد بانتظار موافقة رئيس القسم أو مرفوض منه — التأييد ما يجهز إلا بعد موافقة رئيس القسم أو اعتماد المدير البديل من اللوحة.");
@@ -5856,16 +5860,26 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       (!ok && r.headNote ? '<span class="hs-reason">سبب الرفض: ' + esc(r.headNote) + '</span>' : '') +
       '</div>';
   }
+  var headSearchText = "";
   function renderHeadSimple(){
     if(!isHeadRole()) return;
-    var parts = splitHeadRequests(visibleRequests());
+    var q = headSearchText.trim();
+    var pool = visibleRequests();
+    if(q){
+      pool = pool.filter(function(r){
+        return String(r.name || "").indexOf(q) !== -1 ||
+               String(r.dest || "").indexOf(q) !== -1 ||
+               String(r.id || "").indexOf(q) !== -1;
+      });
+    }
+    var parts = splitHeadRequests(pool);
     $("headSimpleTitle").textContent = "طلبات تأييد قسم " + currentDept;
     $("headSimpleCount").textContent = parts.pending.length
       ? "بانتظار موافقتك: " + parts.pending.length + " طلب"
       : "ما عندك طلبات منتظرة";
     $("headPendingList").innerHTML = parts.pending.length
       ? parts.pending.map(headCardHtml).join("")
-      : '<div class="hs-empty">لا توجد طلبات بانتظار موافقتك</div>';
+      : '<div class="hs-empty">' + (q ? "ما لكينا طالب بهذا الاسم" : "لا توجد طلبات بانتظار موافقتك") + '</div>';
     $("headDecidedWrap").classList.toggle("hidden", !parts.decided.length);
     $("headDecidedList").innerHTML = parts.decided.map(headDecidedHtml).join("");
   }
@@ -5896,6 +5910,10 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       }).catch(function(){ toast(DB_ERR_MSG); });
     }
   }
+  $("headSearch").addEventListener("input", function(ev){
+    headSearchText = ev.target.value || "";
+    renderHeadSimple();
+  });
   $("headSimple").addEventListener("click", function(ev){
     var el = ev.target.closest("[data-act]");
     if(!el) return;
