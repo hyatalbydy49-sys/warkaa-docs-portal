@@ -361,11 +361,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   .a4 .doc-foot .em{display:block;direction:ltr;text-align:center;color:#0070C0;margin-top:2px}
   .a4 .to-line{font-size:15px;font-weight:700;margin:0;text-align:center;font-family:"Traditional Arabic","PT Bold Heading","Amiri",serif}
   .a4 .subj-line{font-size:16.5px;font-weight:700;margin:0 0 26px;text-align:center;font-family:"Times New Roman","Traditional Arabic",serif}
-  .a4 .doc-inner.cert .to-line,.a4 .doc-inner.cert .subj-line{font-size:20px;font-family:"Traditional Arabic","Amiri",serif}
+  .a4 .doc-inner.cert .to-line,.a4 .doc-inner.cert .subj-line{font-size:20pt;font-family:"Traditional Arabic","Amiri",serif}
   .a4 .greet{font-size:15px;font-weight:700;margin:0 0 24px;font-family:"Traditional Arabic","PT Bold Heading","Amiri",serif}
-  .a4 .doc-inner.cert .greet{font-size:16.5px;margin:0;font-family:"Times New Roman","Traditional Arabic",serif}
+  .a4 .doc-inner.cert .greet{font-size:14pt;margin:0;font-family:"Times New Roman","Traditional Arabic",serif}
   .a4 p.body-text{font-size:16px;line-height:1.9;text-align:justify;margin:0 0 24px;direction:rtl;unicode-bidi:plaintext;font-family:"Times New Roman","Traditional Arabic",serif}
-  .a4 .doc-inner.cert p.body-text{margin:0 0 36px}
+  .a4 .doc-inner.cert p.body-text{margin:0 0 36px;font-size:16pt;font-family:"Traditional Arabic","Amiri",serif;line-height:1.15}
   .a4 bdi{unicode-bidi:isolate}
   .a4 .fill{unicode-bidi:isolate}
   .req-tabs{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}
@@ -384,7 +384,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   .a4 .sign .role{font-size:15px;font-weight:700}
   .a4 .sign .date{font-size:15px;direction:ltr;text-align:center;color:#111;font-weight:700}
   .a4 .copies{margin-top:24px;font-size:10.5px;line-height:1.6;color:#111;clear:both;text-align:right;font-family:"Times New Roman","Traditional Arabic",serif;font-weight:700;page-break-inside:avoid}
-  .a4 .doc-inner.cert .copies{margin-top:24px}
+  .a4 .doc-inner.cert .copies{margin-top:24px;font-size:10pt;font-family:Arial,"Traditional Arabic",sans-serif}
+  .a4 .doc-inner.cert .respect{font-size:18pt;font-family:"Traditional Arabic","Amiri",serif}
+  .a4 .doc-inner.cert .sign .name,.a4 .doc-inner.cert .sign .role,.a4 .doc-inner.cert .sign .date{font-size:14pt}
   .a4 .copies b{color:#111;text-decoration:underline;text-underline-offset:3px}
 
   /* ===== Success ===== */
@@ -4167,10 +4169,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(out == null){ out = applyGenderWording(xml, gender); genderXmlCache[cacheKey] = out; }
     out = fillMergeFields(out, values);
     if(certTpl){
-      /* التأييد بقالب علي الجديد بتوقيعَي العميد والمعاون — لا
-         normalizeSignerXml حتى لا يرجع التوقيع لحسن يوسف هاشم */
-      out = applyNewCertTemplateXml(out, gender);
-      out = applyTwoSignersXml(out);
+      /* قالب التأييد هو ملف علي نفسه (templates/taeed.docx مفرغا من
+         بيانات الطالب فقط) — لا إعادة توزيع ولا تغيير مقاسات ولا
+         توقيعات: الملف كما هو حرفيا وتعبئة الحقول وصيغة الجنس فقط */
     } else {
       out = normalizeSignerXml(out);
     }
