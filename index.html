@@ -4983,6 +4983,38 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       backToLogin();
     }
   };
+  /* استرجاع الجلسة عند تحديث الصفحة: Firebase يحتفظ بالدخول لكن
+     الدور كان يضيع فيرجع لشاشة الدخول. نسترجع الدور من البريد
+     ونفتح اللوحة مباشرة. تسجيل الخروج اليدوي يبقى كما هو لأن
+     المستخدم يصير null فلا يسترجع شيئاً. */
+  if(auth && auth.onAuthStateChanged){
+    auth.onAuthStateChanged(function(user){
+      if(!user || currentRole) return;
+      var email = String(user.email || "").toLowerCase();
+      var acct = null;
+      if(email === "ali@warkaa.local") acct = { role: "ali", dept: "" };
+      else if(email === "staff@warkaa.local") acct = { role: "staff", dept: "" };
+      else {
+        for(var hk2 in HEAD_ACCOUNTS){
+          if(HEAD_ACCOUNTS[hk2].email === email){ acct = HEAD_ACCOUNTS[hk2]; break; }
+        }
+      }
+      if(!acct) return;
+      try{
+        currentRole = acct.role;
+        currentDept = acct.dept || "";
+        showView("admin");
+        applyRoleUI();
+        subscribeRequests();
+        renderDashboard(true);
+        if(currentRole === "ali") fillSettingsForm();
+      }catch(e){
+        currentRole = acct.role;
+        currentDept = acct.dept || "";
+        showView("admin");
+      }
+    });
+  }
 
   /* ---------- Wizard ---------- */
   var curStep = 1;
