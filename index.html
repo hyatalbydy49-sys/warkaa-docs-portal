@@ -1544,6 +1544,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             <p class="field-note">افتراضياً مطفي: حساب الموظفين يلقى طلبات التأييد فقط. فعّله فقط إذا تريد تنطي نسخة ثانوية للموظفين اللي وياك لطلب الوثيقة، واحفظ الإعدادات.</p>
           </div>
           <div class="field full">
+            <label for="setHeadApproval">موافقة رئيس القسم على التأييدات</label>
+            <label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer">
+              <input type="checkbox" id="setHeadApproval" style="width:20px;height:20px" />
+              <span>طلب التأييد الجديد ينتظر موافقة رئيس قسم الطالب قبل تجهيزه وكل رئيس قسم يشوف طلبات قسمه فقط</span>
+            </label>
+            <p class="field-note">افتراضياً مطفي ولا يتغير أي شيء بتفعيله قبل إنشاء حسابات رؤساء الأقسام ونشر قواعد Firestore الجديدة. الطلبات القديمة تمشي مثل قبل والوثائق ما تتأثر.</p>
+          </div>
+          <div class="field full">
             <label>صورة مبنى الكلية (قسم «عن الكلية»)</label>
             <div class="settings-photo">
               <img id="setPhotoPreview" alt="معاينة صورة مبنى الكلية الحالية" />
@@ -2167,7 +2175,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       editRequested: d.editRequested === true,
       editApproved: d.editApproved === true,
       /* حد تعديلين للطالب (علي 2026-12-13) — القديم بلا عدّاد صفر */
-      editCount: (typeof d.editCount === "number" && d.editCount > 0) ? Math.floor(d.editCount) : 0
+      editCount: (typeof d.editCount === "number" && d.editCount > 0) ? Math.floor(d.editCount) : 0,
+      /* موافقة رئيس القسم على التأييد (علي 2026-12-21): الطلبات القديمة
+         بلا headStatus معفاة وتمشي مثل قبل */
+      headStatus: d.headStatus || "",
+      headNote: d.headNote || "",
+      headBy: d.headBy || "",
+      headAt: (d.headAt && d.headAt.toDate) ? d.headAt.toDate().toISOString()
+        : (typeof d.headAt === "string" ? d.headAt : "")
     };
     fixDeptName(r);
     r.department = r.dept;
@@ -2178,12 +2193,50 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
      التأييدات فقط. يُحدَّد من بريد تسجيل الدخول نفسه. */
   var currentRole = "";
   function isStaffRole(){ return currentRole === "staff"; }
+  /* رؤساء الأقسام (علي 2026-12-21): حساب خاص لكل رئيس قسم بنفس
+     الموقع يشوف طلبات تأييد قسمه فقط وينطي موافقة أو رفض والتأييد
+     ما يجهز إلا بعد موافقته. الميزة نائمة خلف إعداد headApproval
+     المطفي افتراضياً حتى تُنشأ الحسابات وتُنشر قواعد Firestore v6. */
+  var HEAD_ACCOUNTS = {
+    "asnan":      { email: "head-asnan@warkaa.local",      role: "head", dept: "طب الأسنان",               name: "رئيس قسم طب الأسنان" },
+    "saydala":    { email: "head-saydala@warkaa.local",    role: "head", dept: "الصيدلة",                  name: "رئيس قسم الصيدلة" },
+    "mukhtabarat":{ email: "head-mukhtabarat@warkaa.local",role: "head", dept: "تقنيات المختبرات الطبية",   name: "رئيس قسم تقنيات المختبرات الطبية" },
+    "takhdeer":   { email: "head-takhdeer@warkaa.local",   role: "head", dept: "تقنيات التخدير",           name: "رئيس قسم تقنيات التخدير" },
+    "naft":       { email: "head-naft@warkaa.local",       role: "head", dept: "هندسة النفط",              name: "رئيس قسم هندسة النفط" },
+    "tahleelat":  { email: "head-tahleelat@warkaa.local",  role: "head", dept: "علوم التحليلات المرضية",   name: "رئيس قسم علوم التحليلات المرضية" },
+    "kahraba":    { email: "head-kahraba@warkaa.local",    role: "head", dept: "تقنيات الهندسة الكهربائية", name: "رئيس قسم تقنيات الهندسة الكهربائية" },
+    "fizya":      { email: "head-fizya@warkaa.local",      role: "head", dept: "علوم الفيزياء الطبية",     name: "رئيس قسم علوم الفيزياء الطبية" },
+    "iqtisad":    { email: "head-iqtisad@warkaa.local",    role: "head", dept: "اقتصاديات نفط وغاز",       name: "رئيس قسم اقتصاديات نفط وغاز" },
+    "kimya":      { email: "head-kimya@warkaa.local",      role: "head", dept: "تربية كيمياء",             name: "رئيس قسم تربية كيمياء" },
+    "english":    { email: "head-english@warkaa.local",    role: "head", dept: "تربية انجليزي",            name: "رئيس قسم تربية انجليزي" },
+    "tasmim":     { email: "head-tasmim@warkaa.local",     role: "head", dept: "تقنيات التصميم الداخلي",   name: "رئيس قسم تقنيات التصميم الداخلي" }
+  };
+  var currentDept = "";
+  function isHeadRole(){ return currentRole === "head"; }
+  function headApprovalOn(){ return !!(siteSettings && siteSettings.headApproval === true); }
+  /* تأييد محجوب عن التجهيز: منتظر موافقة رئيس القسم أو مرفوض منه.
+     بلا headStatus يعني طلب قديم معفى يمشي مثل قبل. */
+  function headBlocked(r){
+    return !!r && r.type === "cert" && (r.headStatus === "pending" || r.headStatus === "rejected");
+  }
+  function headVisibleReq(r){
+    return !!r && r.type === "cert" && r.dept === currentDept;
+  }
+  function headPendingFirst(list){
+    return list.slice().sort(function(a, b){
+      var pa = a.headStatus === "pending" ? 0 : 1;
+      var pb = b.headStatus === "pending" ? 0 : 1;
+      if(pa !== pb) return pa - pb;
+      return reqNum(b) - reqNum(a);
+    });
+  }
   /* نسخة ثانوية لطلبات الوثيقة يمنحها المدير للموظفين من الإعدادات —
      افتراضياً مطفية والموظف تأييدات فقط (تعليمات علي 2026-12-13) */
   function staffDocAccess(){ return !!(siteSettings && siteSettings.staffDocAccess === true); }
   function staffSeesDocs(){ return isStaffRole() && staffDocAccess(); }
   function visibleRequests(){
-    var base = (isStaffRole() && !staffDocAccess()) ? requests.filter(function(r){ return r.type === "cert"; }) : requests;
+    var base = isHeadRole() ? requests.filter(headVisibleReq)
+      : ((isStaffRole() && !staffDocAccess()) ? requests.filter(function(r){ return r.type === "cert"; }) : requests);
     return base.filter(function(r){ return !isVoidedRecord(r); });
   }
   /* آخر الطلبات الواردة: المدير وثائق فقط (التأييدات للموظفين ولا
@@ -2191,10 +2244,12 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
      فقط إلا إذا منحه المدير نسخة الوثائق الثانوية فيبقى كما كان. */
   var currentTab = "doc";
   function feedVisible(r){
+    if(isHeadRole()) return headVisibleReq(r);
     if(isStaffRole() && !staffDocAccess()) return r.type === "cert";
     return r.type === currentTab;
   }
   function switchTab(t){
+    if(isHeadRole()) t = "cert";
     currentTab = (t === "cert") ? "cert" : "doc";
     var ft = $("filterType"); if(ft) ft.value = currentTab;
     ["tabDoc","tabCert"].forEach(function(id){
@@ -2234,7 +2289,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     /* لوحة الإدارة فقط: لا تُفتح مستمعات الطلبات إلا بعد تسجيل الدخول.
        علي يرى كل الطلبات، والموظف يستعلم عن التأييدات فقط من الأساس
        (where type=cert) فلا تصل الوثائق إلى متصفحه أصلاً. */
-    var subKey = currentRole + (staffDocAccess() ? ":docs" : ":cert");
+    var subKey = currentRole + (isHeadRole() ? ":" + currentDept : (staffDocAccess() ? ":docs" : ":cert"));
     if(requestsSubscribed && subscribedRole === subKey) return;
     requestUnsubs.forEach(function(u){ try{ u(); }catch(e){} });
     requestUnsubs = [];
@@ -2244,10 +2299,18 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var list = $("adminFeedList");
     if(list) list.innerHTML = '<li class="feed-item"><span class="fm" style="font-size:14px">جارٍ تحميل أحدث الطلبات…</span></li>';
     if(!db){ handleDbError(); return; }
-    if(isStaffRole() && !staffDocAccess()){
-      requestUnsubs.push(db.collection("requests").where("type", "==", "cert").onSnapshot(function(snap){
+    if(isHeadRole() || (isStaffRole() && !staffDocAccess())){
+      /* رئيس القسم: الاستعلام مقيد بالنوع والقسم معاً لأن قواعد
+         Firestore ترفض السرد الأوسع من نطاقه ومساواتان بلا ترتيب
+         لا تحتاجان فهرساً مركباً */
+      var reqQuery = isHeadRole()
+        ? db.collection("requests").where("type", "==", "cert").where("dept", "==", currentDept)
+        : db.collection("requests").where("type", "==", "cert");
+      requestUnsubs.push(reqQuery.onSnapshot(function(snap){
         requests = snap.docs.map(docToReq).sort(function(a,b){ return reqNum(b) - reqNum(a); });
-        feedRequests = requests.slice(0, 8);
+        feedRequests = isHeadRole()
+          ? headPendingFirst(requests.filter(feedVisible)).slice(0, 8)
+          : requests.slice(0, 8);
         dbErrorShown = false;
         renderFeed();
         if(!$("viewAdmin").classList.contains("hidden")) renderDashboard(false);
@@ -2284,6 +2347,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     officeHours: "من 8:30 صباحاً حتى 6:00 مساءً",
     regHours: "من 7:30 صباحاً حتى 8:00 مساءً",
     staffDocAccess: false,
+    headApproval: false,
     instagramUrl: "https://www.instagram.com/warka.uni",
     websiteUrl: "https://warkauni.edu.iq",
     buildingImage: ""
@@ -2342,7 +2406,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   window.collectSchools = function(){
     var ta = $("setSchools");
-    if(!ta || isStaffRole()) return;
+    if(!ta || currentRole !== "ali") return;
     var seen = {}, out = [];
     var add = function(v){
       v = String(v || "").trim();
@@ -2421,6 +2485,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     set("setOfficeHours", s.officeHours);
     set("setRegHours", s.regHours);
     var sda = $("setStaffDocAccess"); if(sda) sda.checked = s.staffDocAccess === true;
+    var ha = $("setHeadApproval"); if(ha) ha.checked = s.headApproval === true;
     set("setInstagram", s.instagramUrl);
     set("setWebsite", s.websiteUrl);
     pendingPhoto = null;
@@ -2444,7 +2509,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       if(!settingsFormDirty) fillSettingsForm();
       else settingsAlertShow("");
       /* منح/سحب نسخة الوثائق للموظفين ينعكس فوراً على نافذة الموظف */
-      if(isStaffRole()){ applyRoleUI(); subscribeRequests(); if(!$("viewAdmin").classList.contains("hidden")) renderDashboard(false); }
+      if(isStaffRole() || isHeadRole()){ applyRoleUI(); subscribeRequests(); if(!$("viewAdmin").classList.contains("hidden")) renderDashboard(false); }
     }).catch(function(err){
       /* صلاحيات أو اتصال: نبقى على الافتراضي ولا نكسر أي شيء */
       settingsDbFailed = true;
@@ -2494,7 +2559,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   };
 
   window.saveSettings = function(){
-    if(isStaffRole()){ toast("الإعدادات خاصة بعلي فقط"); return; }
+    if(currentRole !== "ali"){ toast("الإعدادات خاصة بعلي فقط"); return; }
     settingsAlertShow("");
     if(!db){
       settingsDbFailed = true;
@@ -2517,6 +2582,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         return out;
       })(),
       staffDocAccess: !!($("setStaffDocAccess") && $("setStaffDocAccess").checked),
+      headApproval: !!($("setHeadApproval") && $("setHeadApproval").checked),
       officeHours: val("setOfficeHours"),
       regHours: val("setRegHours"),
       instagramUrl: val("setInstagram"),
@@ -2597,7 +2663,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     });
   };
 
-  ["setCollegeName", "setAboutText", "setAddress", "setPhones", "setSchools", "setOfficeHours", "setRegHours", "setInstagram", "setWebsite", "setStaffDocAccess"].forEach(function(id){
+  ["setCollegeName", "setAboutText", "setAddress", "setPhones", "setSchools", "setOfficeHours", "setRegHours", "setInstagram", "setWebsite", "setStaffDocAccess", "setHeadApproval"].forEach(function(id){
     var el = $(id);
     if(el) el.addEventListener("input", function(){ settingsFormDirty = true; settingsAlertShow(""); });
   });
@@ -3346,7 +3412,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   }
   function renderTplList(){
     var zone = $("tplList");
-    if(!zone || isStaffRole()) return;
+    if(!zone || currentRole !== "ali") return;
     if(!templatesList.length){
       zone.innerHTML = '<p class="field-note">لا توجد قوالب بعد — القوالب الرسمية تظهر هنا عند توفرها.</p>';
       return;
@@ -3598,7 +3664,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     reader.readAsArrayBuffer(file);
   };
   window.uploadTemplate = function(){
-    if(isStaffRole()){ toast("القوالب خاصة بعلي فقط"); return; }
+    if(currentRole !== "ali"){ toast("القوالب خاصة بعلي فقط"); return; }
     tplAlertShow("");
     var name = $("tplName").value.trim();
     var studyStyle = $("tplStudyStyle").value || "الصباحية";
@@ -4512,6 +4578,16 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   function downloadDocx(list, filename){
     if(!window.JSZip) return Promise.reject(new Error("jszip-missing"));
     if(!list.length) return Promise.reject(new Error("empty-list"));
+    /* بوابة موافقة رئيس القسم (علي 2026-12-21): والميزة مفعلة لا ينزل
+       تأييد منتظر موافقة رئيس القسم أو مرفوض منه لا فردي ولا دفعة
+       والطلبات القديمة بلا headStatus معفاة */
+    if(headApprovalOn()){
+      var headHeld = list.filter(headBlocked);
+      if(headHeld.length){
+        toast("توقف التنزيل: " + headHeld.length + " تأييد بانتظار موافقة رئيس القسم أو مرفوض منه — التأييد ما يجهز إلا بعد موافقة رئيس القسم أو اعتماد المدير البديل من اللوحة.");
+        return Promise.reject(new Error("head-approval-pending"));
+      }
+    }
     /* طلب بلا جنس محدد وبلا قالب محفوظ لا يمكن تصديره — يُرفض صراحةً
        بدل الانهيار؛ يحدد الموظف جنسه من لوحة الإدارة ثم يعيد المحاولة */
     for(var gi = 0; gi < list.length; gi++){
@@ -4569,6 +4645,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     })]);
   }
   function docxError(err){
+    if(err && err.message === "head-approval-pending") return;
     if(err && err.message === "download-timeout"){
       toast("طال تجهيز الكتاب أكثر من المعتاد ولم ينزل ملف بعد — تحقق من اتصالك ثم حاول التنزيل مجدداً.");
       return;
@@ -4607,27 +4684,35 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
      موقع الطلبة وإحصائية الوثائق، وقفل فلتر النوع على التأييدات. */
   function applyRoleUI(){
     var staff = isStaffRole();
+    var head = isHeadRole();
     var docs = staffSeesDocs();
     ["navTemplates","navSettings","navPreview","templatesZone","settingsZone"].forEach(function(id){
-      var el = $(id); if(el) el.classList.toggle("hidden", staff);
+      var el = $(id); if(el) el.classList.toggle("hidden", staff || head);
     });
+    var bp = $("batchPanel");
+    if(bp) bp.classList.toggle("hidden", head);
     var sdc = $("statDocsCard");
-    if(sdc) sdc.classList.toggle("hidden", staff && !docs);
+    if(sdc) sdc.classList.toggle("hidden", head || (staff && !docs));
     var tabs = $("reqTabs");
-    if(tabs) tabs.classList.toggle("hidden", staff && !docs);
+    if(tabs) tabs.classList.toggle("hidden", head || (staff && !docs));
     var ft = $("filterType");
     if(ft){
-      if(staff && !docs){ ft.value = "cert"; currentTab = "cert"; }
-      if(!staff){ ft.value = "doc"; currentTab = "doc"; }
+      if(head || (staff && !docs)){ ft.value = "cert"; currentTab = "cert"; }
+      if(!staff && !head){ ft.value = "doc"; currentTab = "doc"; }
       if(staff && docs && currentTab !== "cert" && currentTab !== "doc") currentTab = "cert";
-      ft.disabled = staff && !docs;
-      ft.classList.toggle("hidden", staff && !docs);
+      ft.disabled = head || (staff && !docs);
+      ft.classList.toggle("hidden", head || (staff && !docs));
+    }
+    var fdEl = $("filterDept");
+    if(fdEl){
+      if(head){ fdEl.value = currentDept; fdEl.disabled = true; }
+      else { fdEl.disabled = false; if(currentRole === "ali") fdEl.value = "all"; }
     }
     var title = $("adminTitle");
-    if(title) title.textContent = staff ? (docs ? "نافذة الموظفين" : "نافذة التأييدات") : "لوحة المعلومات";
+    if(title) title.textContent = head ? "نافذة رئيس القسم" : (staff ? (docs ? "نافذة الموظفين" : "نافذة التأييدات") : "لوحة المعلومات");
     var un = $("sideUserName"), ur = $("sideUserRole");
-    if(un) un.textContent = staff ? "موظف التأييدات" : "م.م. حسن يوسف هاشم";
-    if(ur) ur.textContent = staff ? (docs ? "تأييدات + نسخة وثائق" : "تأييدات فقط") : "مدير قسم الشؤون والتسجيل";
+    if(un) un.textContent = head ? ("رئيس قسم " + currentDept) : (staff ? "موظف التأييدات" : "م.م. حسن يوسف هاشم");
+    if(ur) ur.textContent = head ? "طلبات تأييد القسم فقط" : (staff ? (docs ? "تأييدات + نسخة وثائق" : "تأييدات فقط") : "مدير قسم الشؤون والتسجيل");
     ["tabDoc","tabCert"].forEach(function(id){
       var el = $(id); if(!el) return;
       var on = (id === "tabCert") === (currentTab === "cert");
@@ -4635,7 +4720,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       el.setAttribute("aria-selected", on ? "true" : "false");
     });
     var nd = $("navDoc");
-    if(nd) nd.classList.toggle("hidden", staff && !docs);
+    if(nd) nd.classList.toggle("hidden", head || (staff && !docs));
     [["navDoc","doc"],["navCert","cert"]].forEach(function(pair){
       var el = $(pair[0]); if(!el) return;
       var on = currentTab === pair[1];
@@ -4656,6 +4741,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var p = $("loginPass").value;
     var loginMap = { "ali": { email: "ali@warkaa.local", role: "ali", name: "Ali" },
                      "staff": { email: "staff@warkaa.local", role: "staff", name: "Staff" } };
+    for(var hk in HEAD_ACCOUNTS) loginMap[hk] = HEAD_ACCOUNTS[hk];
     var acct = loginMap[u.toLowerCase()];
     if(!acct || !p || !auth){ loginFail(); return; }
     var btn = $("loginBtn");
@@ -4675,14 +4761,16 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
           }catch(e){}
         }
         currentRole = acct.role;
+        currentDept = acct.dept || "";
         showView("admin");
         applyRoleUI();
         subscribeRequests();
         renderDashboard(true);
-        if(!isStaffRole()) fillSettingsForm();
-        toast(isStaffRole() ? "مرحباً بك — نافذة التأييدات" : "مرحباً بك — تم تسجيل الدخول إلى نظام إدارة الطلبات");
+        if(currentRole === "ali") fillSettingsForm();
+        toast(isHeadRole() ? "مرحباً بك — نافذة رئيس القسم" : (isStaffRole() ? "مرحباً بك — نافذة التأييدات" : "مرحباً بك — تم تسجيل الدخول إلى نظام إدارة الطلبات"));
       }catch(e){
         currentRole = acct.role;
+        currentDept = acct.dept || "";
         showView("admin");
         toast("تم تسجيل الدخول — حدثت مشكلة أثناء تحميل اللوحة، حدّث الصفحة إن لم تظهر الطلبات");
       }
@@ -4695,6 +4783,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   window.doLogout = function(){
     function backToLogin(){
       currentRole = "";
+      currentDept = "";
       requestUnsubs.forEach(function(u){ try{ u(); }catch(e){} });
       requestUnsubs = []; requestsSubscribed = false; subscribedRole = "";
       requests = []; feedRequests = []; selected = {};
@@ -5180,6 +5269,9 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       status: "new",
       date: todayStr(0)
     };
+    /* موافقة رئيس القسم مفعلة: التأييد الجديد يولد منتظراً موافقة رئيس
+       قسم الطالب والوثيقة ما تتأثر والميزة مطفية لا يتغير الإرسال */
+    if(d.type === "cert" && headApprovalOn()) payloadBase.headStatus = "pending";
     function finishOk(id){
       btn.disabled = false;
       try{ localStorage.setItem("warkaa_last_submit", String(Date.now())); }catch(e){}
@@ -5343,9 +5435,17 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     });
     renderTrackEdit(found);
     msg.classList.add("ok");
-    msg.textContent = printed
-      ? "كتابك جاهز — راجع شعبة الشؤون والتسجيل لاستلامه مع هويتك الجامعية، من الأحد إلى الخميس (8 صباحاً – 2 ظهراً)."
-      : "طلبك قيد المعالجة الآن في شعبة الشؤون والتسجيل — يُنجز الكتاب عادة خلال يومي دوام. أعد الاستعلام لاحقاً لمعرفة جهوزيته.";
+    if(printed){
+      msg.textContent = "كتابك جاهز — راجع شعبة الشؤون والتسجيل لاستلامه مع هويتك الجامعية، من الأحد إلى الخميس (8 صباحاً – 2 ظهراً).";
+    } else if(found.type === "cert" && found.headStatus === "pending"){
+      msg.textContent = "طلبك بانتظار موافقة رئيس قسمك — راجع رئيس القسم بنفسك حتى يوافق على طلبك من حسابه وبعدها يجهز التأييد في شعبة الشؤون والتسجيل.";
+    } else if(found.type === "cert" && found.headStatus === "rejected"){
+      msg.textContent = "طلبك مرفوض من رئيس القسم" + (found.headNote ? " والسبب: " + found.headNote : "") + " — راجع رئيس قسمك لمعرفة التفاصيل.";
+    } else if(found.type === "cert" && found.headStatus === "approved"){
+      msg.textContent = "وافق رئيس قسمك على طلبك وهو قيد المعالجة الآن في شعبة الشؤون والتسجيل — يُنجز الكتاب عادة خلال يومي دوام. أعد الاستعلام لاحقاً لمعرفة جهوزيته.";
+    } else {
+      msg.textContent = "طلبك قيد المعالجة الآن في شعبة الشؤون والتسجيل — يُنجز الكتاب عادة خلال يومي دوام. أعد الاستعلام لاحقاً لمعرفة جهوزيته.";
+    }
   };
   $("trackInput").addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); doTrack(); } });
 
@@ -5541,6 +5641,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     $("sideCountCert").textContent = vis.filter(function(r){ return r.type === "cert"; }).length;
     renderChart();
     var rows = filtered();
+    if(isHeadRole()) rows = headPendingFirst(rows);
     var body = $("reqTableBody");
     if(!rows.length){
       body.innerHTML = vis.length
@@ -5550,23 +5651,32 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       body.innerHTML = rows.map(function(r, idx){
         var checked = selected[r.id] ? "checked" : "";
         return '<tr' + (idx === 0 ? "" : "") + '>' +
-          '<td class="check-cell"><input type="checkbox" data-act="check" data-id="' + esc(r.id) + '" ' + checked + ' aria-label="تحديد الطلب"></td>' +
+          (isHeadRole() ? '<td class="check-cell"></td>' : '<td class="check-cell"><input type="checkbox" data-act="check" data-id="' + esc(r.id) + '" ' + checked + ' aria-label="تحديد الطلب"></td>') +
           '<td class="id-cell"><span class="id-badge">' + esc(r.id) + '</span></td>' +
           '<td class="name-cell">' + esc(r.name) + '<span class="sub-cell">إلى: ' + esc(r.dest) + '</span>' +
             '<span class="sub-cell">تعديلات الطالب: ' + editCountOf(r) + ' من 2' + (editCountOf(r) >= 2 ? ' — استنفد مرتي التعديل' : '') + '</span>' +
             (r.editRequested && !r.editApproved ? '<span class="sub-cell" style="color:#b3261e;font-weight:800">طلب تعديل من الطالب — بانتظار موافقة المدير</span>' : '') +
-            (r.editApproved ? '<span class="sub-cell" style="color:#1e7d32;font-weight:800">التعديل موافق عليه — الطالب يقدر يعدل من التتبع</span>' : '') + '</td>' +
+            (r.editApproved ? '<span class="sub-cell" style="color:#1e7d32;font-weight:800">التعديل موافق عليه — الطالب يقدر يعدل من التتبع</span>' : '') +
+            (r.headStatus === "pending" ? '<span class="sub-cell" style="color:#b26a00;font-weight:800">بانتظار موافقة رئيس القسم</span>' : '') +
+            (r.headStatus === "approved" ? '<span class="sub-cell" style="color:#1e7d32;font-weight:800">وافق رئيس القسم' + (r.headBy === "manager" ? ' باعتماد المدير البديل' : '') + '</span>' : '') +
+            (r.headStatus === "rejected" ? '<span class="sub-cell" style="color:#b3261e;font-weight:800">مرفوض من رئيس القسم' + (r.headNote ? ' — ' + esc(r.headNote) : '') + '</span>' : '') + '</td>' +
           '<td>' + (r.gender === "female" ? "طالبة" : (r.gender === "male" ? "طالب" : "—")) + '</td>' +
           '<td><span class="pill ' + (r.type === "doc" ? "doc" : "cert") + '">' + (r.type === "doc" ? "وثيقة" : "تأييد") + '</span></td>' +
           '<td>' + esc(r.dept) + '<span class="sub-cell">' + (r.stage ? 'المرحلة ' + esc(r.stage) + ' · ' : '') + esc(r.study) + '</span></td>' +
           '<td style="white-space:nowrap">' + fmtDate(r.date) + '</td>' +
-          '<td><button class="status-btn ' + (r.status === "printed" ? "status-done" : "status-new") + '" data-act="status" data-id="' + esc(r.id) + '" title="اضغط لتبديل الحالة">' + (r.status === "printed" ? "تمت الطباعة" : "جديد") + '</button></td>' +
+          (isHeadRole()
+            ? '<td><span class="status-btn ' + (r.headStatus === "approved" ? "status-done" : "status-new") + '" style="cursor:default">' + (r.headStatus === "pending" ? "بانتظار موافقتك" : (r.headStatus === "approved" ? "موافق عليه" : (r.headStatus === "rejected" ? "مرفوض" : (r.status === "printed" ? "تمت الطباعة" : "جديد")))) + '</span></td>'
+            : '<td><button class="status-btn ' + (r.status === "printed" ? "status-done" : "status-new") + '" data-act="status" data-id="' + esc(r.id) + '" title="اضغط لتبديل الحالة">' + (r.status === "printed" ? "تمت الطباعة" : "جديد") + '</button></td>') +
           '<td><div class="row-actions">' +
-            (!isStaffRole() && r.editRequested && !r.editApproved && editCountOf(r) < 2 ? '<button class="icon-btn" data-act="approveEdit" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">موافقة على التعديل</button>' : '') +
-            (!isStaffRole() && r.editRequested && !r.editApproved && editCountOf(r) >= 2 ? '<button class="icon-btn" disabled title="استنفد الطالب مرتي التعديل">استنفد التعديلات</button>' : '') +
-            (!(isStaffRole() && r.type !== "cert") ? '<button class="icon-btn" data-act="edit" data-id="' + esc(r.id) + '">تعديل</button>' : '') +
-            '<button class="icon-btn" data-act="print" data-id="' + esc(r.id) + '">طباعة</button>' +
-            (!isStaffRole() || r.type === "cert" ? '<button class="icon-btn del" data-act="del" data-id="' + esc(r.id) + '">حذف</button>' : '') +
+            (isHeadRole() && r.headStatus === "pending" ? '<button class="icon-btn" data-act="headApprove" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">موافقة</button>' +
+              '<button class="icon-btn del" data-act="headReject" data-id="' + esc(r.id) + '">رفض</button>' : '') +
+            (isHeadRole() && r.headStatus !== "pending" ? '<span class="sub-cell" style="font-weight:800">' + (r.headStatus === "approved" ? "موافق عليه" : (r.headStatus === "rejected" ? "مرفوض" : "لا يحتاج موافقة")) + '</span>' : '') +
+            (currentRole === "ali" && r.type === "cert" && (r.headStatus === "pending" || r.headStatus === "rejected") ? '<button class="icon-btn" data-act="headApprove" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">اعتماد بديل</button>' : '') +
+            (currentRole === "ali" && r.editRequested && !r.editApproved && editCountOf(r) < 2 ? '<button class="icon-btn" data-act="approveEdit" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">موافقة على التعديل</button>' : '') +
+            (currentRole === "ali" && r.editRequested && !r.editApproved && editCountOf(r) >= 2 ? '<button class="icon-btn" disabled title="استنفد الطالب مرتي التعديل">استنفد التعديلات</button>' : '') +
+            (!isHeadRole() && !(isStaffRole() && r.type !== "cert") ? '<button class="icon-btn" data-act="edit" data-id="' + esc(r.id) + '">تعديل</button>' : '') +
+            (!isHeadRole() ? '<button class="icon-btn" data-act="print" data-id="' + esc(r.id) + '">طباعة</button>' : '') +
+            (!isHeadRole() && (!isStaffRole() || r.type === "cert") ? '<button class="icon-btn del" data-act="del" data-id="' + esc(r.id) + '">حذف</button>' : '') +
           '</div></td></tr>';
       }).join("");
     }
@@ -5575,9 +5685,11 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     var qi = $("quickInfo");
     if(qi){
       var allSorted = sortedByNum(visibleRequests());
-      qi.textContent = allSorted.length
-        ? "المتوفر الآن: " + allSorted.length + " طلب — من " + allSorted[0].id + " إلى " + allSorted[allSorted.length-1].id
-        : "لا توجد طلبات بعد";
+      qi.textContent = isHeadRole()
+        ? "بانتظار موافقتك: " + vis.filter(function(r){ return r.headStatus === "pending"; }).length + " طلب من طلبات تأييد قسمك"
+        : (allSorted.length
+          ? "المتوفر الآن: " + allSorted.length + " طلب — من " + allSorted[0].id + " إلى " + allSorted[allSorted.length-1].id
+          : "لا توجد طلبات بعد");
     }
   }
   function renderChart(){
@@ -5643,6 +5755,33 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(act === "check"){ selected[id] = el.checked; updateSelectionUI(); return; }
     var req = findReq(id);
     if(!req) return;
+    if(act === "headApprove" || act === "headReject"){
+      if(!db){ toast(DB_ERR_MSG); return; }
+      if(req.type !== "cert"){ toast("موافقة رئيس القسم على التأييدات فقط"); return; }
+      if(isHeadRole() && req.dept !== currentDept){ toast("هذا الطلب مو من قسمك"); return; }
+      if(!isHeadRole() && currentRole !== "ali"){ toast("الموافقة لرئيس القسم أو المدير فقط"); return; }
+      if(act === "headApprove"){
+        db.collection("requests").doc(id).update({
+          headStatus: "approved", headNote: "",
+          headBy: currentRole === "ali" ? "manager" : currentDept,
+          headAt: new Date().toISOString()
+        }).then(function(){
+          toast("تمت الموافقة على طلب " + id + " — يقدر الموظفون يجهزون التأييد الآن");
+        }).catch(function(){ toast(DB_ERR_MSG); });
+      } else {
+        if(!isHeadRole()){ toast("الرفض لرئيس القسم فقط"); return; }
+        var reason = window.prompt("سبب الرفض اختياري ويظهر للطالب في التتبع إذا كتبته. اتركه فارغاً للرفض بدون سبب:", "");
+        if(reason === null) return;
+        db.collection("requests").doc(id).update({
+          headStatus: "rejected", headNote: String(reason || "").trim().slice(0, 200),
+          headBy: currentDept, headAt: new Date().toISOString()
+        }).then(function(){
+          toast("تم رفض طلب " + id + " — ما يجهز التأييد والطالب يشوف الرفض في التتبع");
+        }).catch(function(){ toast(DB_ERR_MSG); });
+      }
+      return;
+    }
+    if(isHeadRole()){ toast("نافذة رئيس القسم للموافقة والرفض فقط"); return; }
     if(act === "status"){
       if(!db){ toast(DB_ERR_MSG); return; }
       var newStatus = req.status === "printed" ? "new" : "printed";
@@ -5650,7 +5789,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         toast("طلب " + id + ": الحالة الآن «" + (newStatus === "printed" ? "تمت الطباعة" : "جديد") + "»");
       }).catch(function(){ toast(DB_ERR_MSG); });
     } else if(act === "approveEdit"){
-      if(isStaffRole() || !db){ toast("الموافقة على التعديل خاصة بالمدير فقط"); return; }
+      if(currentRole !== "ali" || !db){ toast("الموافقة على التعديل خاصة بالمدير فقط"); return; }
       if(editCountOf(req) >= 2){ toast("هذا الطالب استنفد مرتي التعديل — لا موافقة جديدة"); return; }
       db.collection("requests").doc(id).update({ editApproved: true }).then(function(){
         toast("وافقت على تعديل طلب " + id + " — الطالب يقدر يعدل الآن من صفحة التتبع برقمه");
@@ -5887,7 +6026,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     if(!name || !dest){ toast("الاسم والجهة مطلوبان — لا يمكن الحفظ بدونهما"); return; }
     if(!validTripleName(name)){ toast(TRIPLE_NAME_MSG); $("eName").focus(); return; }
     if(!db){ toast(DB_ERR_MSG); return; }
-    if(isStaffRole() && req.type !== "cert"){ closeEdit(); return; }
+    if(isHeadRole() || (isStaffRole() && req.type !== "cert")){ closeEdit(); return; }
     var deptVal = $("eDept").value;
     var studyVal = document.querySelector('input[name="estudy"]:checked').value;
     if(isMorningOnly(deptVal)) studyVal = "صباحية";
@@ -5917,7 +6056,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
   window.closeDelete = function(){ deletingId = null; $("delModal").classList.remove("show"); };
   window.confirmDelete = function(){
     var delReq = deletingId ? findReq(deletingId) : null;
-    if(isStaffRole() && delReq && delReq.type !== "cert"){ closeDelete(); toast("حذف الوثائق خاص بالمدير فقط"); return; }
+    if(isHeadRole() || (isStaffRole() && delReq && delReq.type !== "cert")){ closeDelete(); toast("حذف الوثائق خاص بالمدير فقط"); return; }
     var id = deletingId;
     if(!id){ closeDelete(); return; }
     if(!db){ toast(DB_ERR_MSG); return; }
