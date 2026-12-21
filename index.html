@@ -5933,7 +5933,8 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             (r.editApproved ? '<span class="sub-cell" style="color:#1e7d32;font-weight:800">التعديل موافق عليه — الطالب يقدر يعدل من التتبع</span>' : '') +
             (r.headStatus === "pending" ? '<span class="sub-cell" style="color:#b26a00;font-weight:800">بانتظار موافقة رئيس القسم</span>' : '') +
             (r.headStatus === "approved" ? '<span class="sub-cell" style="color:#1e7d32;font-weight:800">وافق رئيس القسم' + (r.headBy === "manager" ? ' باعتماد المدير البديل' : '') + '</span>' : '') +
-            (r.headStatus === "rejected" ? '<span class="sub-cell" style="color:#b3261e;font-weight:800">مرفوض من رئيس القسم' + (r.headNote ? ' — ' + esc(r.headNote) : '') + '</span>' : '') + '</td>' +
+            (r.headStatus === "rejected" ? '<span class="sub-cell" style="color:#b3261e;font-weight:800">مرفوض من رئيس القسم' + (r.headNote ? ' — ' + esc(r.headNote) : '') + '</span>' : '') +
+            (r.type === "cert" && !r.headStatus && !isHeadRole() ? '<span class="sub-cell" style="color:#b26a00;font-weight:800">ما تمت موافقة رئيس القسم بعد</span>' : '') + '</td>' +
           '<td>' + (r.gender === "female" ? "طالبة" : (r.gender === "male" ? "طالب" : "—")) + '</td>' +
           '<td><span class="pill ' + (r.type === "doc" ? "doc" : "cert") + '">' + (r.type === "doc" ? "وثيقة" : "تأييد") + '</span></td>' +
           '<td>' + esc(r.dept) + '<span class="sub-cell">' + (r.stage ? 'المرحلة ' + esc(r.stage) + ' · ' : '') + esc(r.study) + '</span></td>' +
@@ -5945,7 +5946,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
             (isHeadRole() && r.headStatus === "pending" ? '<button class="icon-btn" data-act="headApprove" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">موافقة</button>' +
               '<button class="icon-btn del" data-act="headReject" data-id="' + esc(r.id) + '">رفض</button>' : '') +
             (isHeadRole() && r.headStatus !== "pending" ? '<span class="sub-cell" style="font-weight:800">' + (r.headStatus === "approved" ? "موافق عليه" : (r.headStatus === "rejected" ? "مرفوض" : "لا يحتاج موافقة")) + '</span>' : '') +
-            (currentRole === "ali" && r.type === "cert" && (r.headStatus === "pending" || r.headStatus === "rejected") ? '<button class="icon-btn" data-act="headApprove" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">اعتماد بديل</button>' : '') +
+            (currentRole === "ali" && r.type === "cert" && r.headStatus !== "approved" ? '<button class="icon-btn" data-act="headApprove" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">تخطي الموافقة واعتماد</button>' : '') +
             (currentRole === "ali" && r.editRequested && !r.editApproved && editCountOf(r) < 2 ? '<button class="icon-btn" data-act="approveEdit" data-id="' + esc(r.id) + '" style="background:#1e7d32;color:#fff;border-color:#1e7d32">موافقة على التعديل</button>' : '') +
             (currentRole === "ali" && r.editRequested && !r.editApproved && editCountOf(r) >= 2 ? '<button class="icon-btn" disabled title="استنفد الطالب مرتي التعديل">استنفد التعديلات</button>' : '') +
             (!isHeadRole() && !(isStaffRole() && r.type !== "cert") ? '<button class="icon-btn" data-act="edit" data-id="' + esc(r.id) + '">تعديل</button>' : '') +
