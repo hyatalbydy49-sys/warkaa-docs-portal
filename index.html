@@ -4113,10 +4113,13 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       var key = prev + ">" + next;
       if(key === "subj>greet") return 1;
       if(key === "greet>body") return 0;
+      /* التأييد (علي 2026-12-21): التوقيعان ينزلان لمكانهما الصحيح
+         أسفل الكتاب و«نسخة منه إلى» بالقاعدة أسفل الصفحة — فراغات
+         أكثر قبل العميد وقبل نسخة منه، وخط 14 يترك مكاناً بصفحة وحدة */
       if(key === "body>respect") return kind === "doc" ? 1 : 2;
-      if(key === "respect>deanName") return kind === "doc" ? 1 : 2;
+      if(key === "respect>deanName") return kind === "doc" ? 1 : 5;
       if(key === "signDate>asstName") return 1;
-      if(key === "signDate>copies") return kind === "doc" ? 0 : 1;
+      if(key === "signDate>copies") return kind === "doc" ? 0 : 3;
       if(prev === "to" || prev === "deanName" || prev === "deanRole" ||
          prev === "asstName" || prev === "asstRole" || prev === "copies" ||
          prev === "copyItem") return 0;
@@ -4152,9 +4155,14 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
     }
     /* مقاسات قالب علي حرفياً: إلى/موضوع 20pt والمتن 16pt والاحترام
        22pt — قالب المستودع أكبر (22/18/20) فيدفع الكتاب لصفحة ثانية */
-    function fixKindSize(px, kind){
-      var target = kind === "to" || kind === "subj" ? "40" :
-                   kind === "body" || kind === "greet" ? "32" : kind === "respect" ? "44" : null;
+    function fixKindSize(px, pkind){
+      /* خط كتاب التأييد كله حجم 14 (علي 2026-12-21) عدا «نسخة منه»
+         تبقى 10 كما القالب، والوثيقة تبقى بمقاسات قالبها */
+      var target = kind === "cert" ?
+                     (pkind === "to" || pkind === "subj" || pkind === "body" ||
+                      pkind === "greet" || pkind === "respect" ? "28" : null) :
+                   pkind === "to" || pkind === "subj" ? "40" :
+                   pkind === "body" || pkind === "greet" ? "32" : pkind === "respect" ? "44" : null;
       if(!target) return px;
       return px.replace(/<w:sz w:val="\d+"\/>/g, '<w:sz w:val="' + target + '"/>')
                .replace(/<w:szCs w:val="\d+"\/>/g, '<w:szCs w:val="' + target + '"/>');
@@ -4182,7 +4190,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
         rebuilt += out.slice(cur, pt.start);
         for(var e = 0; e < target; e++){
           if(e < existing) rebuilt += fixEmpty(paras[i + e].xml);
-          else rebuilt += (prevKind === "subj" && nextKind === "greet") ? wideEmpty : emptyTpl;
+          else rebuilt += fixEmpty((prevKind === "subj" && nextKind === "greet") ? wideEmpty : emptyTpl);
         }
         cur = paras[j - 1].end;
         i = j;
@@ -4206,7 +4214,7 @@ var MOHE_LOGO = "data:image/gif;base64,R0lGODlhzQzuAfcAAAUFBRAQECUbGyUlJTs7O0U7R
       if(next && next.kind !== "empty"){
         var need = targetBetween(pt.kind, next.kind, 0);
         for(var n = 0; n < need; n++){
-          rebuilt += (pt.kind === "subj" && next.kind === "greet") ? wideEmpty : emptyTpl;
+          rebuilt += fixEmpty((pt.kind === "subj" && next.kind === "greet") ? wideEmpty : emptyTpl);
         }
       }
       i++;
